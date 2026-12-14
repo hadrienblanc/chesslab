@@ -1,5 +1,9 @@
-# Résultats
+# Itérations
 
-Commence par [l’article](article.md). Il tient sur quelques écrans : question, méthode, chiffres, et ce qu’on peut en conclure.
+Une itération = un fichier `01-slug.md`, `02-slug.md`, `03-slug.md`.
 
-Le dossier [reference](reference) garde les tableaux bruts. Il sert à vérifier un chiffre, pas à lire l’expérience.
+La même note est en tête du [README](../README.md) du projet.
+
+- [01 · Deux heures](01-deux-heures.md)
+
+[reference](reference) garde les CSV. C’est pour vérifier un chiffre.

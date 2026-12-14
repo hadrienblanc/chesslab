@@ -4,73 +4,54 @@
   <img src="assets/readme.jpg" alt="A gorilla looking at a chess knight" width="520">
 </p>
 
-ChessLab trains two small neural networks to score a chess position, then compares them with a classic piece-value count.
+Trois façons de noter une position. Les itérations sont des notes courtes : [01](results/01-deux-heures.md), puis 02, 03.
 
-The networks do not play while they learn. They only practice copying a simple material score.
+## 01 · Deux heures
 
-## The three evaluators
+### Actions faites
 
-| Evaluator | What it is |
-|---|---|
-| Material minimax | Fixed piece values, plus a short search |
-| CNN | A small convolutional network |
-| Transformer | A small Transformer encoder |
+- 100 parties légales au hasard, puis 2 h 05 d’entraînement sur CPU.
+- 69 réglages du Transformer. Un seul réglage du réseau convolutif.
+- 12 parties ensuite, avec la même recherche courte pour tout le monde.
 
-They see the same positions. In games, they share the same short search, so the comparison is about the score, not about a smarter search.
+### Résultats
 
-## Training
+Le Transformer copie le score des pièces de plus près. Au jeu, il mène. Douze parties ne suffisent pas pour un vainqueur.
 
-- Positions come from random legal games, with a bias toward captures.
-- The target is `tanh(material / 4)`, from the side to move.
-- Games are split into train, validation, and test. The test set is scored once, after the model is chosen.
-- The Transformer tries several widths, depths, and learning rates. Validation error picks the winner.
-- The CNN is trained once, so it gets less tuning. A better Transformer score is not proof that the architecture itself is stronger.
+```chart
+type: bar
+title: Erreur sur le score des pièces
+unit: MAE
+modèle,Test
+Transformer,0.273
+CNN,0.665
+```
 
-## The Transformer and language models
+| | Gains | Nulles | Défaites | Score |
+|---|---:|---:|---:|---:|
+| Transformer | 2 | 6 | 0 | 62,5 % |
+| Valeur des pièces | 0 | 7 | 1 | 43,8 % |
+| CNN | 0 | 7 | 1 | 43,8 % |
 
-A large language model is a Transformer trained to continue text. It reads a sequence of tokens and predicts the next one.
+Les deux mats sont du Transformer. Le reste s’arrête au plafond de coups. La marge de chaque score va de 0 % à 100 %.
 
-ChessLab uses that same network family, at a much smaller scale, for a different job:
+### Sujets tech
 
-- Each square is a token: which piece is there, where it sits, and whose turn it is.
-- Attention lets every square look at the others, the same mechanism a language model uses between words.
-- The output is one number, the material score. It is not the next word, and it is not the next move.
+**Modèles.** Le CNN a 74 057 nombres internes. Le Transformer retenu en a 48 305 : largeur 48, 2 couches, 4 façons de regarder les cases en même temps, couche interne de 128, pas d’apprentissage 0,001. Huit passes. La validation choisit, le test n’est lu qu’après.
 
-This model does not read or write text. It is far too small to play like a chess engine.
+**C’est quoi un Transformer.** C’est le type de réseau d’un grand modèle de langue. Un modèle de langue lit des jetons de texte et prédit le mot suivant. Ici, chaque case de l’échiquier est un jeton, et le réseau sort un seul nombre : le score des pièces.
 
-## Run
+Détail et fichiers bruts : [results/01-deux-heures.md](results/01-deux-heures.md), [results/reference](results/reference).
 
-Python 3.12 or 3.13, and [uv](https://docs.astral.sh/uv/). The install is CPU PyTorch. A GPU is optional.
+## Lancer
+
+Python 3.12 ou 3.13, et [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync --locked
 ./run_experiment.sh runs/my-run
 ```
 
-A two-hour Transformer sweep trains only. Run the tournament afterwards.
+## Licence
 
-```bash
-uv run --locked python python/train.py --duration-seconds 7200 --transformer-trials 144 --run-dir runs/two-hour-tuning
-```
-
-The demo plays few games, so it cannot name a winner. The optional UCI engine in `rust/` is separate, and the Python experiment does not need it.
-
-```bash
-cargo build --release --manifest-path rust/Cargo.toml
-uv run --locked python -m unittest discover -s tests -v
-```
-
-## What a run saves
-
-- `run_metadata.json`: seeds, versions, and scores
-- `training_metrics_*.csv`: error by epoch
-- `transformer_sweep.csv`: each tried configuration
-- `tournament_results.md`: the games
-- [results/article.md](results/article.md): a short reading of this run, in French
-- [results/reference](results/reference): the raw tables, for checking a number
-
-Checkpoints stay out of Git.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+MIT. Voir [LICENSE](LICENSE).

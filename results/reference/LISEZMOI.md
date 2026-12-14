@@ -1,6 +1,6 @@
 # Référence brute
 
-Ces fichiers sont la trace de l’expérience. L’explication est dans [l’article](../article.md).
+Ces fichiers sont la trace brute. La lecture courte est l’itération [01](../01-deux-heures.md).
 
 ## Entraînement de deux heures
 
