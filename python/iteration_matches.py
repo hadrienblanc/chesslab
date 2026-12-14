@@ -14,6 +14,7 @@ import chess.pgn
 import torch
 
 from models import load_model
+from opening_book import load_opening_book
 from tournament import Agent, play, random_opening, score_interval
 
 
@@ -41,11 +42,29 @@ def main():
     parser.add_argument("--opening-plies", type=int, default=8)
     parser.add_argument("--depth", type=int, choices=(1, 2), default=2)
     parser.add_argument("--seed", type=int, default=20261214)
+    parser.add_argument("--quiet-for", action="append", default=[],
+                        help="name=plies. That iteration extends capture sequences.")
+    parser.add_argument("--book", type=Path, nargs="+", default=None,
+                        help="TSV opening lines. Used only with --book-for.")
+    parser.add_argument("--book-for", action="append", default=[],
+                        help="Iteration name that plays the opening book.")
+    parser.add_argument("--book-plies", type=int, default=16)
     args = parser.parse_args()
     if args.games < 2 or args.games % 2:
         parser.error("--games must be an even number of at least 2")
     if args.name_a == args.name_b:
         parser.error("the two iterations need different names")
+
+    args.quiet_plies_for = {}
+    for item in args.quiet_for:
+        name, _, plies = item.partition("=")
+        if not name or not plies.isdigit():
+            parser.error("--quiet-for expects name=plies")
+        args.quiet_plies_for[name] = int(plies)
+    book = load_opening_book(args.book) if args.book else {}
+    args.book_for = {name: book for name in args.book_for}
+    if args.book_for and not book:
+        parser.error("--book-for needs a non-empty --book")
 
     torch.set_num_threads(min(4, torch.get_num_threads()))
     device = torch.device("cpu")

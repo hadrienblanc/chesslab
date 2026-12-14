@@ -7,7 +7,9 @@ import chess
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 
-from tournament import Agent, choose_move, play, random_opening, score_interval, terminal_value
+from tournament import (
+    Agent, book_move, choose_move, play, random_opening, score_interval, terminal_value,
+)
 
 
 class TournamentTests(unittest.TestCase):
@@ -21,6 +23,19 @@ class TournamentTests(unittest.TestCase):
     def test_checkmate_is_terminal(self):
         board = chess.Board("7k/6Q1/6K1/8/8/8/8/8 b - - 0 1")
         self.assertEqual(terminal_value(board), 1.0)
+
+    def test_book_move_is_used_only_while_the_line_matches(self):
+        board = chess.Board()
+        book = {" ".join(board.fen().split()[:4]): "e2e4"}
+        self.assertEqual(book_move(board, book, 16).uci(), "e2e4")
+        self.assertIsNone(book_move(board, {"8/8/8/8/8/8/8/8 w - -": "e2e4"}, 16))
+        board.push_uci("e2e4")
+        self.assertIsNone(book_move(board, book, 1))
+
+    def test_quiet_search_still_returns_a_legal_move(self):
+        board = chess.Board()
+        move, _nodes, _seconds = choose_move(board, Agent("pieces"), 1, quiet_plies=1)
+        self.assertIn(move, board.legal_moves)
 
     def test_openings_are_seed_reproducible_and_legal(self):
         first = random_opening(2718, 8)

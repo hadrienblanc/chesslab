@@ -87,7 +87,7 @@ def material_difference(board: chess.Board) -> float:
                for piece in board.piece_map().values())
 
 
-def choose_move(board: chess.Board, agent: Agent, depth: int):
+def choose_move(board: chess.Board, agent: Agent, depth: int, quiet_plies: int = 0):
     """Exhaustive 1- or 2-ply minimax with batched leaf inference."""
     root_moves = sorted(board.legal_moves, key=lambda move: move.uci())
     if not root_moves:
@@ -120,12 +120,38 @@ def choose_move(board: chess.Board, agent: Agent, depth: int):
             additional_nodes += 1
         branches.append(indexes)
 
-    ordinary = [leaf for leaf in leaves if terminal_value(leaf) is None]
-    ordinary_values = iter(agent.value_white_many(ordinary))
+    capture_children: list[list[chess.Board]] = [[] for _ in leaves]
+    if quiet_plies > 0:
+        for index, leaf in enumerate(leaves):
+            if terminal_value(leaf) is not None or not leaf.move_stack:
+                continue
+            if not leaf.is_capture(leaf.move_stack[-1]):
+                continue
+            for move in sorted(leaf.legal_moves, key=lambda item: item.uci()):
+                if not leaf.is_capture(move):
+                    continue
+                child = leaf.copy(stack=True)
+                child.push(move)
+                capture_children[index].append(child)
+    pending = [leaf for leaf in leaves if terminal_value(leaf) is None]
+    for children in capture_children:
+        pending.extend(child for child in children if terminal_value(child) is None)
+    predicted = iter(agent.value_white_many(pending))
+
+    def note(position: chess.Board) -> float:
+        terminal = terminal_value(position)
+        return terminal if terminal is not None else next(predicted)
+
+    stands = [note(leaf) for leaf in leaves]
+    capture_notes = [[note(child) for child in children] for children in capture_children]
     leaf_values = []
-    for leaf in leaves:
-        terminal = terminal_value(leaf)
-        leaf_values.append(terminal if terminal is not None else next(ordinary_values))
+    for leaf, stand, captures in zip(leaves, stands, capture_notes):
+        if not captures:
+            leaf_values.append(stand)
+        elif leaf.turn == chess.WHITE:
+            leaf_values.append(max([stand, *captures]))
+        else:
+            leaf_values.append(min([stand, *captures]))
 
     # The opponent chooses the worst leaf for the player at the root.
     candidate_values = []
@@ -137,6 +163,22 @@ def choose_move(board: chess.Board, agent: Agent, depth: int):
                   min(range(len(root_moves)), key=lambda i: candidate_values[i]))
     nodes = 1 + len(root_children) + additional_nodes
     return root_moves[best_index], nodes, time.perf_counter() - started
+
+
+def book_move(board: chess.Board, book: dict | None, max_plies: int):
+    """Return the named-opening move, or nothing when the line is unknown."""
+    if not book or len(board.move_stack) >= max_plies:
+        return None
+    uci = book.get(" ".join(board.fen().split()[:4]))
+    if not uci:
+        return None
+    try:
+        move = chess.Move.from_uci(uci)
+    except ValueError:
+        return None
+    if move not in board.legal_moves:
+        return None
+    return move
 
 
 def play(white: Agent, black: Agent, opening: chess.Board, args):
@@ -151,9 +193,14 @@ def play(white: Agent, black: Agent, opening: chess.Board, args):
         if board.is_game_over(claim_draw=False):
             break
         agent = white if board.turn == chess.WHITE else black
-        move, nodes, seconds = choose_move(board, agent, args.depth)
-        player_stats[agent.name]["nodes"] += nodes
-        player_stats[agent.name]["seconds"] += seconds
+        move = book_move(board, getattr(args, "book_for", {}).get(agent.name),
+                         getattr(args, "book_plies", 16))
+        if move is None:
+            move, nodes, seconds = choose_move(
+                board, agent, args.depth,
+                quiet_plies=getattr(args, "quiet_plies_for", {}).get(agent.name, 0))
+            player_stats[agent.name]["nodes"] += nodes
+            player_stats[agent.name]["seconds"] += seconds
         board.push(move)
 
     outcome = board.outcome(claim_draw=False)
