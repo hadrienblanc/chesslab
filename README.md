@@ -1,41 +1,73 @@
 # ChessLab
 
-A small experiment comparing three chess position evaluators:
+ChessLab is a small, reproducible experiment comparing three chess position evaluators:
 
-1. **Material minimax**: alpha-beta search with a hand-written piece-value score.
-2. **CNN**: a compact convolutional value network initialized randomly and trained from self-play.
-3. **Transformer**: a small Transformer value network, also initialized randomly and trained from self-play.
+1. **Material minimax**, a hand-written piece-value evaluator with a fixed-depth search.
+2. **CNN**, a small convolutional neural network.
+3. **Transformer**, a small Transformer encoder.
 
-The goal is to make the learning loop visible and reproducible, not to compete with modern chess engines.
+The neural models start from random weights and learn to predict a material-based target. This is a learning-pipeline demonstration, not a claim that either model understands chess or can compete with established engines.
 
-## How it works
+## Training method
 
-- `rust/` contains a standalone UCI-compatible Rust reference engine using the `chess` crate. It applies legal moves and searches with material minimax.
-- `python/train.py` generates self-play games with random initial model weights, records positions, and trains each value model on game outcomes. Games stopped at the demo ply limit receive a small material-based training target.
-- `python/tournament.py` compares material minimax, CNN, and Transformer with one shared alpha-beta harness and matched search-node budgets. Colors alternate. Games reaching the ply limit are explicitly adjudicated on remaining material and marked in the game CSV.
-- The experiment uses `python-chess` as the shared rules implementation for model self-play and the tournament. The Rust engine is a separate reference executable.
+- `python/train.py` creates one seeded dataset from legal random move sequences, with some preference for captures to include material-changing positions. No model plays games against itself or another model.
+- Each position receives the same reference target, `tanh(material_score / 4)`, from the side-to-move's perspective.
+- Whole random playouts are assigned to train, validation, or test, so positions from one playout do not leak across splits.
+- CNN and Transformer use identical positions, targets, shuffles, and random seeds. Their parameter counts are kept in the same range and recorded with the run.
+- The Transformer tries eight seeded combinations of width, attention heads, feed-forward size, layer count, dropout, and learning rate. It selects by validation MAE only; the held-out test split is evaluated once after selection. Increase `--transformer-trials` to explore more settings.
+- Validation MAE is reported each epoch; the best validation checkpoint is kept, then scored once on held-out test positions. The test set is not used to select checkpoints.
+
+The target deliberately uses the same material score as the baseline. This isolates whether each architecture can learn that function; it does not measure general chess skill. A later experiment could replace the labels with evaluations from a stronger teacher, such as Stockfish, while keeping the dataset and tournament protocol fixed.
+
+## Tournament
+
+- `python/tournament.py` uses one shared rules library and the same complete, exhaustive 1- or 2-ply minimax for each evaluator. At depth 2, all replies to every legal root move are evaluated in batches. There is no node cap that stops partway through a root move.
+- Every pair plays color-swapped games from the same randomized openings. The default is 10 games per pair, five openings, and both colors for each opening.
+- Automatically decided chess outcomes determine the official score. A game cut off by the ply limit is recorded as a draw; a separate material adjudication column is informational only.
+- Nodes and thinking time are attributed to the player who used them. Conservative 95% score bounds are computed over color-swapped opening pairs; the small demo is not enough to claim a generally stronger model, so Elo is not reported.
+- Claimable threefold-repetition and 50-move draws are not claimed automatically; automatic rule outcomes are recorded.
+
+The Rust program in `rust/` is a standalone depth-limited UCI reference engine. Its supported commands and rule limitations are documented in the source; the Python tournament uses its own shared search implementation.
 
 ## Requirements
 
 - Rust and Cargo
-- Python 3.12 or newer
+- Python 3.12 or 3.13
 - [`uv`](https://docs.astral.sh/uv/)
 - A native linker supported by Rust (for example GCC or Clang)
 
-`uv sync` installs CPU-only PyTorch; a GPU is optional.
+`uv sync --locked` installs CPU-only PyTorch; a GPU is optional. Same-version, same-device runs are seeded; exact bit-for-bit results across different devices or library builds are not guaranteed.
 
 ## Run
 
 ```bash
-uv sync
-cargo build --release --manifest-path rust/Cargo.toml
+uv sync --locked
 ./run_experiment.sh runs/my-run
 ```
 
-The experiment trains both models and then runs a small round-robin tournament. Open `runs/my-run/tournament_results.md` for the ranking and `runs/my-run/tournament_games.csv` for every game. Training curves are saved as `training_metrics_cnn.csv` and `training_metrics_transformer.csv`.
+The Python experiment does not need Rust. To build the optional UCI reference engine separately:
 
-The checked-in example results are in [`results/prototype-01/`](results/prototype-01/). In that deliberately small run, material minimax scored 100%, while CNN and Transformer each scored 25%. Each model saw only nine self-play games, and two tournament games were decided by the material-at-cap rule, so this is a pipeline demonstration rather than evidence that one architecture is generally better.
+```bash
+cargo build --release --manifest-path rust/Cargo.toml
+```
+
+The output directory contains:
+
+- `run_metadata.json`: seeds, settings, versions, device, model sizes, and test MAE.
+- `training_metrics_cnn.csv` and `training_metrics_transformer.csv`: train loss and validation MAE by epoch.
+- `transformer_sweep.csv`: each tried configuration, parameter count, and validation score.
+- `cnn_latest.pt` and `transformer_latest.pt`: model checkpoints (kept out of Git by `.gitignore`).
+- `tournament_results.md`, `tournament_results.csv`, and `tournament_games.csv`: summary and per-game details.
+
+The checked-in `results/prototype-01/` is a legacy run from the earlier self-play and node-cap protocol. It is retained for history only and must not be used to compare these models. Fresh supervised runs are written under `runs/` and are excluded from Git; use multiple seeds and substantially more games before claiming a winner.
+
+## Checks
+
+```bash
+uv run --locked python -m unittest discover -s tests -v
+cargo test --manifest-path rust/Cargo.toml
+```
 
 ## License
 
-No license has been selected yet.
+ChessLab is available under the MIT License. See [LICENSE](LICENSE).

@@ -1,0 +1,57 @@
+import unittest
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import chess
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
+
+from tournament import Agent, play, random_opening, score_interval, terminal_value
+
+
+class TournamentTests(unittest.TestCase):
+    def test_claimable_threefold_is_not_auto_adjudicated(self):
+        board = chess.Board()
+        for uci in ("g1f3", "g8f6", "f3g1", "f6g8") * 2:
+            board.push_uci(uci)
+        self.assertTrue(board.can_claim_threefold_repetition())
+        self.assertIsNone(terminal_value(board))
+
+    def test_checkmate_is_terminal(self):
+        board = chess.Board("7k/6Q1/6K1/8/8/8/8/8 b - - 0 1")
+        self.assertEqual(terminal_value(board), 1.0)
+
+    def test_openings_are_seed_reproducible_and_legal(self):
+        first = random_opening(2718, 8)
+        second = random_opening(2718, 8)
+        self.assertEqual(first.fen(), second.fen())
+        self.assertTrue(first.is_valid())
+
+    def test_score_interval_contains_observed_mean(self):
+        points = [1.0, 0.5, 0.0, 1.0]
+        low, high = score_interval(points)
+        mean = 100.0 * sum(points) / len(points)
+        self.assertLessEqual(low, mean)
+        self.assertGreaterEqual(high, mean)
+
+    def test_all_draws_do_not_produce_a_zero_width_interval(self):
+        low, high = score_interval([0.5] * 8)
+        self.assertLess(low, 50.0)
+        self.assertGreater(high, 50.0)
+
+    def test_ply_cap_is_an_official_draw_with_material_reported_separately(self):
+        opening = chess.Board()
+        opening.remove_piece_at(chess.D8)
+        board, result, termination, advantage, adjudicated, _ = play(
+            Agent("Material minimax"), Agent("CNN"), opening,
+            SimpleNamespace(max_plies=0, depth=1),
+        )
+        self.assertEqual(result, "1/2-1/2")
+        self.assertEqual(termination, "ply_cap_draw")
+        self.assertGreater(advantage, 3.0)
+        self.assertEqual(adjudicated, "1-0")
+
+
+if __name__ == "__main__":
+    unittest.main()

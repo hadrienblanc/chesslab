@@ -1,10 +1,10 @@
 [project]
-name = "chess-selfplay-lab"
+name = "chesslab"
 version = "0.1.0"
-description = "A small self-play experiment comparing chess evaluation models"
-requires-python = ">=3.12"
+description = "A supervised experiment comparing small chess position evaluators"
+requires-python = ">=3.12,<3.14"
 dependencies = [
-  "python-chess>=1.999",
+  "chess>=1.11.2",
   "numpy>=2.0",
   "torch>=2.6",
 ]
