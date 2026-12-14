@@ -4,54 +4,49 @@
   <img src="assets/readme.jpg" alt="A gorilla looking at a chess knight" width="520">
 </p>
 
-Trois façons de noter une position. Les itérations sont des notes courtes : [01](results/01-deux-heures.md), puis 02, 03.
+Three ways to score a chess position. Notes are short iterations: [01](results/01-two-hours.md), then 02, 03.
 
-## 01 · Deux heures
+## 01 · Two hours
 
-### Actions faites
+### What we did
 
-- 100 parties légales au hasard, puis 2 h 05 d’entraînement sur CPU.
-- 69 réglages du Transformer. Un seul réglage du réseau convolutif.
-- 12 parties ensuite, avec la même recherche courte pour tout le monde.
+- 100 random legal games, then 2 h 05 of training on CPU.
+- 69 Transformer settings. One setting for the convolutional net.
+- 12 games afterwards, with the same short search for everyone.
 
-### Résultats
+### Results
 
-Le Transformer copie le score des pièces de plus près. Au jeu, il mène. Douze parties ne suffisent pas pour un vainqueur.
+The Transformer copies piece scores more closely. In games it leads. Twelve games are not enough to name a winner.
 
-```chart
-type: bar
-title: Erreur sur le score des pièces
-unit: MAE
-modèle,Test
-Transformer,0.273
-CNN,0.665
-```
+<p align="center">
+  <img src="assets/mae-test.svg" alt="Test error: Transformer 0.273, CNN 0.665. Lower is better." width="520">
+</p>
 
-| | Gains | Nulles | Défaites | Score |
+| | Wins | Draws | Losses | Score |
 |---|---:|---:|---:|---:|
-| Transformer | 2 | 6 | 0 | 62,5 % |
-| Valeur des pièces | 0 | 7 | 1 | 43,8 % |
-| CNN | 0 | 7 | 1 | 43,8 % |
+| Transformer | 2 | 6 | 0 | 62.5% |
+| Piece values | 0 | 7 | 1 | 43.8% |
+| CNN | 0 | 7 | 1 | 43.8% |
 
-Les deux mats sont du Transformer. Le reste s’arrête au plafond de coups. La marge de chaque score va de 0 % à 100 %.
+Both checkmates are the Transformer's. The other games hit the move cap. Each score's margin runs from 0% to 100%.
 
-### Sujets tech
+### Tech notes
 
-**Modèles.** Le CNN a 74 057 nombres internes. Le Transformer retenu en a 48 305 : largeur 48, 2 couches, 4 façons de regarder les cases en même temps, couche interne de 128, pas d’apprentissage 0,001. Huit passes. La validation choisit, le test n’est lu qu’après.
+**Models.** The CNN has 74,057 internal numbers. The chosen Transformer has 48,305: width 48, 2 layers, 4 ways of looking at the squares at once, inner layer 128, learning step 0.001. Eight passes. Validation picks the model. The test set is read only after that.
 
-**C’est quoi un Transformer.** C’est le type de réseau d’un grand modèle de langue. Un modèle de langue lit des jetons de texte et prédit le mot suivant. Ici, chaque case de l’échiquier est un jeton, et le réseau sort un seul nombre : le score des pièces.
+**What a Transformer is.** It is the kind of network inside a large language model. A language model reads text tokens and predicts the next word. Here each square is a token, and the network outputs one number: the piece score.
 
-Détail et fichiers bruts : [results/01-deux-heures.md](results/01-deux-heures.md), [results/reference](results/reference).
+Detail and raw files: [results/01-two-hours.md](results/01-two-hours.md), [results/reference](results/reference).
 
-## Lancer
+## Run
 
-Python 3.12 ou 3.13, et [uv](https://docs.astral.sh/uv/).
+Python 3.12 or 3.13, and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync --locked
 ./run_experiment.sh runs/my-run
 ```
 
-## Licence
+## License
 
-MIT. Voir [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

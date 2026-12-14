@@ -1,9 +1,9 @@
-# Itérations
+# Iterations
 
-Une itération = un fichier `01-slug.md`, `02-slug.md`, `03-slug.md`.
+One iteration, one file: `01-slug.md`, `02-slug.md`, `03-slug.md`.
 
-La même note est en tête du [README](../README.md) du projet.
+The same note is at the top of the project [README](../README.md).
 
-- [01 · Deux heures](01-deux-heures.md)
+- [01 · Two hours](01-two-hours.md)
 
-[reference](reference) garde les CSV. C’est pour vérifier un chiffre.
+[reference](reference) keeps the CSV files, for checking a number.

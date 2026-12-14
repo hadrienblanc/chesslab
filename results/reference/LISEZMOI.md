@@ -1,21 +1,21 @@
-# Référence brute
+# Raw reference
 
-Ces fichiers sont la trace brute. La lecture courte est l’itération [01](../01-deux-heures.md).
+These files are the trace of the run. The short note is iteration [01](../01-two-hours.md).
 
-## Entraînement de deux heures
+## Two-hour training
 
-Dossier [supervised-01](supervised-01).
+Folder [supervised-01](supervised-01).
 
-- `run_metadata.json` : graines, tailles, durée, erreur finale.
-- `training_metrics_cnn.csv` : erreur du réseau convolutif à chaque passe.
-- `training_metrics_transformer.csv` : erreur du Transformer retenu, passe par passe.
-- `transformer_sweep.csv` : les 69 réglages essayés, avec leur erreur de validation.
-- `tournament_results.csv` : score, gains, nulles, défaites.
-- `tournament_matchups.csv` : score de chaque face-à-face.
-- `tournament_games.csv` : les 12 parties, une ligne chacune.
-- `tournament_metadata.json` : ouvertures, profondeur, plafond de coups.
-- `tournament_results.md` : le même tournoi, déjà mis en tableau.
+- `run_metadata.json`: seeds, sizes, duration, final error.
+- `training_metrics_cnn.csv`: convolutional net error at each pass.
+- `training_metrics_transformer.csv`: chosen Transformer, pass by pass.
+- `transformer_sweep.csv`: the 69 settings tried, with validation error.
+- `tournament_results.csv`: score, wins, draws, losses.
+- `tournament_matchups.csv`: each head-to-head score.
+- `tournament_games.csv`: the 12 games, one row each.
+- `tournament_metadata.json`: openings, depth, move cap.
+- `tournament_results.md`: the same tournament, already in a table.
 
-## Ancienne démo
+## Older demo
 
-Dossier [legacy-selfplay-01](legacy-selfplay-01). C’est un protocole plus ancien, conservé pour l’historique. Il ne se compare pas aux chiffres de l’article.
+Folder [legacy-selfplay-01](legacy-selfplay-01). An older protocol, kept for history. Do not compare it with the numbers in iteration 01.
