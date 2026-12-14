@@ -123,12 +123,13 @@ def transformer_configs(trials: int, seed: int):
 
 def fit_model(name: str, config: dict | None, learning_rate: float, args,
               device: torch.device, train_data, validation_data, epoch_orders, trial: int = 1):
-    # Every candidate receives the same positions, labels, and batch order.
+    # Candidates share positions, labels, and batch order, with distinct deterministic init seeds.
+    effective_seed = args.seed + trial * 1_000_003
     random.seed(args.seed)
     np.random.seed(args.seed)
-    torch.manual_seed(args.seed + trial * 1_000_003)
+    torch.manual_seed(effective_seed)
     if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(args.seed + trial * 1_000_003)
+        torch.cuda.manual_seed_all(effective_seed)
 
     model = create_model(name, config).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=1e-4)
@@ -168,6 +169,7 @@ def fit_model(name: str, config: dict | None, learning_rate: float, args,
     model.load_state_dict(best_state)
     return {
         "model": name, "config": config, "learning_rate": learning_rate,
+        "effective_seed": effective_seed,
         "parameter_count": parameter_count, "best_epoch": best_epoch,
         "validation_mae": best_validation_mae, "state_dict": best_state,
         "rows": rows,
@@ -185,6 +187,7 @@ def run_model(name: str, args, device: torch.device, out_dir: Path,
                            train_data, validation_data, epoch_orders, trial)
         trial_rows.append({
             "trial": trial,
+            "effective_seed": result["effective_seed"],
             "config": json.dumps(config, sort_keys=True) if config else "default",
             "learning_rate": learning_rate,
             "parameters": result["parameter_count"],
@@ -205,6 +208,7 @@ def run_model(name: str, args, device: torch.device, out_dir: Path,
         "model_config": best["config"],
         "state_dict": best["state_dict"],
         "seed": args.seed,
+        "effective_seed": best["effective_seed"],
         "epochs": args.epochs,
         "best_epoch": best["best_epoch"],
         "parameter_count": best["parameter_count"],
@@ -235,6 +239,17 @@ def git_revision() -> str | None:
             ["git", "rev-parse", "HEAD"], capture_output=True, text=True,
             check=True, timeout=2,
         ).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def git_worktree_dirty() -> bool | None:
+    try:
+        status = subprocess.run(
+            ["git", "status", "--porcelain"], capture_output=True, text=True,
+            check=True, timeout=2,
+        ).stdout
+        return bool(status.strip())
     except (OSError, subprocess.SubprocessError):
         return None
 
@@ -285,7 +300,8 @@ def main():
         "numpy": np.__version__,
         "python_chess": chess.__version__,
         "source_commit_at_run_start": git_revision(),
-        "target": "tanh(material_cp_from_side_to_move / 4.0)",
+        "source_worktree_dirty_at_run_start": git_worktree_dirty(),
+        "target": "tanh(material_pawns_from_side_to_move / 4.0)",
         "split_games": split_games,
         "split_positions": {name: len(items[0]) for name, items in splits.items()},
     }

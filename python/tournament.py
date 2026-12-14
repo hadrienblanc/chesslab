@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import math
 import random
+import subprocess
 import time
 from collections import OrderedDict, defaultdict
 from pathlib import Path
@@ -11,10 +13,25 @@ from pathlib import Path
 import chess
 import torch
 
-from models import evaluate, load_model, material_value_for_turn
+from models import PIECE_VALUES, evaluate, load_model, material_value_for_turn
 
 CACHE_LIMIT = 25_000
 CAP_ADJUDICATION_THRESHOLD = 3.0
+
+
+def git_state():
+    try:
+        commit = subprocess.run(
+            ["git", "rev-parse", "HEAD"], capture_output=True, text=True,
+            check=True, timeout=2,
+        ).stdout.strip()
+        dirty = bool(subprocess.run(
+            ["git", "status", "--porcelain"], capture_output=True, text=True,
+            check=True, timeout=2,
+        ).stdout.strip())
+        return commit, dirty
+    except (OSError, subprocess.SubprocessError):
+        return None, None
 
 
 class Agent:
@@ -33,7 +50,7 @@ class Agent:
             if key in self.cache:
                 self.cache.move_to_end(key)
                 values[key] = self.cache[key]
-            elif self.name == "Material minimax":
+            elif self.model is None:
                 side_value = material_value_for_turn(board)
                 value = side_value if board.turn == chess.WHITE else -side_value
                 self.cache[key] = value
@@ -66,9 +83,7 @@ def terminal_value(board: chess.Board) -> float | None:
 
 
 def material_difference(board: chess.Board) -> float:
-    values = {chess.PAWN: 1.0, chess.KNIGHT: 3.2, chess.BISHOP: 3.3,
-              chess.ROOK: 5.0, chess.QUEEN: 9.0}
-    return sum(values.get(piece.piece_type, 0.0) * (1 if piece.color else -1)
+    return sum(PIECE_VALUES.get(piece.piece_type, 0.0) * (1 if piece.color else -1)
                for piece in board.piece_map().values())
 
 
@@ -81,9 +96,10 @@ def choose_move(board: chess.Board, agent: Agent, depth: int):
     branches: list[list[int]] = []
     root_children: list[chess.Board] = []
     leaves: list[chess.Board] = []
+    additional_nodes = 0
 
     for move in root_moves:
-        child = board.copy(stack=False)
+        child = board.copy(stack=True)
         child.push(move)
         root_children.append(child)
         if depth == 1 or terminal_value(child) is not None:
@@ -97,10 +113,11 @@ def choose_move(board: chess.Board, agent: Agent, depth: int):
             continue
         indexes = []
         for response in response_moves:
-            leaf = child.copy(stack=False)
+            leaf = child.copy(stack=True)
             leaf.push(response)
             indexes.append(len(leaves))
             leaves.append(leaf)
+            additional_nodes += 1
         branches.append(indexes)
 
     ordinary = [leaf for leaf in leaves if terminal_value(leaf) is None]
@@ -118,12 +135,12 @@ def choose_move(board: chess.Board, agent: Agent, depth: int):
     best_index = (max(range(len(root_moves)), key=lambda i: candidate_values[i])
                   if board.turn == chess.WHITE else
                   min(range(len(root_moves)), key=lambda i: candidate_values[i]))
-    nodes = 1 + len(root_children) + len(leaves)
+    nodes = 1 + len(root_children) + additional_nodes
     return root_moves[best_index], nodes, time.perf_counter() - started
 
 
 def play(white: Agent, black: Agent, opening: chess.Board, args):
-    board = opening.copy(stack=False)
+    board = opening.copy(stack=True)
     white.clear_cache()
     black.clear_cache()
     player_stats = {
@@ -140,6 +157,7 @@ def play(white: Agent, black: Agent, opening: chess.Board, args):
         board.push(move)
 
     outcome = board.outcome(claim_draw=False)
+    claimable_draw = board.can_claim_draw()
     if outcome is None:
         result = "1/2-1/2"
         termination = "ply_cap_draw"
@@ -153,7 +171,7 @@ def play(white: Agent, black: Agent, opening: chess.Board, args):
         adjudicated = "0-1"
     else:
         adjudicated = "1/2-1/2"
-    return board, result, termination, advantage, adjudicated, player_stats
+    return board, result, termination, advantage, adjudicated, player_stats, claimable_draw
 
 
 def random_opening(seed: int, plies: int) -> chess.Board:
@@ -185,6 +203,8 @@ def main():
     parser.add_argument("--depth", type=int, choices=(1, 2), default=2,
                         help="Complete, exhaustive search depth in plies, shared by every agent.")
     parser.add_argument("--seed", type=int, default=410)
+    parser.add_argument("--training-metadata", type=Path, default=None,
+                        help="Optional run_metadata.json from the training run.")
     args = parser.parse_args()
     if args.games_per_pair < 2 or args.games_per_pair % 2:
         parser.error("--games-per-pair must be an even number of at least 2")
@@ -192,6 +212,8 @@ def main():
         parser.error("--max-plies must be positive and --opening-plies non-negative")
     if not args.run_dir.is_dir():
         parser.error(f"run directory does not exist: {args.run_dir}")
+    if args.training_metadata and not args.training_metadata.is_file():
+        parser.error(f"training metadata file does not exist: {args.training_metadata}")
 
     torch.set_num_threads(min(4, torch.get_num_threads()))
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -201,36 +223,51 @@ def main():
         "Transformer": Agent("Transformer", load_model(str(args.run_dir / "transformer_latest.pt"), device), device),
     }
     names = list(agents)
+    openings = [random_opening(args.seed + opening_index, args.opening_plies)
+                for opening_index in range(args.games_per_pair // 2)]
+    source_commit, source_dirty = git_state()
+    metadata = {
+        "seed": args.seed,
+        "games_per_pair": args.games_per_pair,
+        "max_plies": args.max_plies,
+        "opening_plies": args.opening_plies,
+        "depth": args.depth,
+        "device": str(device),
+        "source_commit_at_run_start": source_commit,
+        "source_worktree_dirty_at_run_start": source_dirty,
+        "opening_positions": [opening.fen() for opening in openings],
+        "training_metadata": args.training_metadata.name if args.training_metadata else None,
+    }
+    if args.training_metadata and args.training_metadata.is_file():
+        metadata["training_run"] = json.loads(args.training_metadata.read_text())
     scores = defaultdict(lambda: {"games": 0, "wins": 0, "draws": 0, "losses": 0,
                                   "points": 0.0, "nodes": 0, "seconds": 0.0})
-    score_samples = defaultdict(list)
+    player_opening_scores = defaultdict(lambda: defaultdict(list))
+    matchup_samples = {}
     game_rows = []
     game_no = 0
-    opening_no = 0
 
     for i, first in enumerate(names):
         for pair_offset, second in enumerate(names[i + 1:]):
-            pair_index = i * len(names) + pair_offset
-            opening_cache = {}
             paired_scores = defaultdict(list)
+            pair_opening_scores = []
             for n in range(args.games_per_pair):
                 opening_index = n // 2
-                if opening_index not in opening_cache:
-                    opening_cache[opening_index] = random_opening(
-                        args.seed + 10_000 * pair_index + opening_index, args.opening_plies)
-                opening = opening_cache[opening_index]
+                opening = openings[opening_index]
                 white_name, black_name = (first, second) if n % 2 == 0 else (second, first)
-                board, result, termination, advantage, adjudicated, stats = play(
+                board, result, termination, advantage, adjudicated, stats, claimable_draw = play(
                     agents[white_name], agents[black_name], opening, args)
                 game_no += 1
                 white_score = 1.0 if result == "1-0" else (0.5 if result == "1/2-1/2" else 0.0)
+                first_score = white_score if white_name == first else 1.0 - white_score
+                paired_scores[first].append(first_score)
+                paired_scores[second].append(1.0 - first_score)
                 for name, score in ((white_name, white_score), (black_name, 1.0 - white_score)):
                     row = scores[name]
                     row["games"] += 1
                     row["points"] += score
                     row["nodes"] += stats[name]["nodes"]
                     row["seconds"] += stats[name]["seconds"]
-                    paired_scores[name].append(score)
                     if score == 1.0:
                         row["wins"] += 1
                     elif score == 0.5:
@@ -239,12 +276,14 @@ def main():
                         row["losses"] += 1
                 game_row = {
                     "game": game_no,
-                    "opening": opening_no,
+                    "opening": opening_index,
+                    "pair": f"{white_name} vs {black_name}",
                     "opening_fen": opening.fen(),
                     "white": white_name,
                     "black": black_name,
                     "result": result,
                     "termination": termination,
+                    "claimable_draw_at_end": claimable_draw,
                     "white_material_advantage": round(advantage, 1),
                     "material_adjudicated_result": adjudicated if termination == "ply_cap_draw" else "",
                     "white_nodes": stats[white_name]["nodes"],
@@ -256,11 +295,36 @@ def main():
                 game_rows.append(game_row)
                 print("GAME", game_row, flush=True)
                 if n % 2 == 1:
-                    for name in (first, second):
-                        score_samples[name].append(sum(paired_scores[name]) / len(paired_scores[name]))
+                    first_pair_score = sum(paired_scores[first]) / len(paired_scores[first])
+                    second_pair_score = sum(paired_scores[second]) / len(paired_scores[second])
+                    pair_opening_scores.append((first_pair_score, second_pair_score))
+                    player_opening_scores[first][opening_index].append(first_pair_score)
+                    player_opening_scores[second][opening_index].append(second_pair_score)
                     paired_scores.clear()
-                    opening_no += 1
+            matchup_samples[(first, second)] = pair_opening_scores
 
+    matchup_rows = []
+    for i, first in enumerate(names):
+        for second in names[i + 1:]:
+            samples = matchup_samples[(first, second)]
+            ci_low, ci_high = score_interval([sample[0] for sample in samples])
+            first_points = sum(sample[0] for sample in samples)
+            second_points = sum(sample[1] for sample in samples)
+            matchup_rows.append({
+                "first_agent": first,
+                "second_agent": second,
+                "paired_openings": len(samples),
+                "first_score_pct": round(100 * first_points / max(1, len(samples)), 1),
+                "first_ci95_low_pct_approx": round(ci_low, 1),
+                "first_ci95_high_pct_approx": round(ci_high, 1),
+                "second_score_pct": round(100 * second_points / max(1, len(samples)), 1),
+            })
+
+    score_samples = {
+        name: [sum(opponent_scores) / len(opponent_scores)
+               for _, opponent_scores in sorted(player_opening_scores[name].items())]
+        for name in names
+    }
     summary = []
     for name in names:
         row = scores[name]
@@ -284,6 +348,10 @@ def main():
         writer = csv.DictWriter(handle, fieldnames=list(summary[0]))
         writer.writeheader()
         writer.writerows(summary)
+    with (args.run_dir / "tournament_matchups.csv").open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(matchup_rows[0]))
+        writer.writeheader()
+        writer.writerows(matchup_rows)
     lines = [
         "# ChessLab mini-tournament", "",
         f"Complete minimax search to depth {args.depth}; {args.games_per_pair} games per pair; "
@@ -291,18 +359,25 @@ def main():
         "Claimable threefold and 50-move draws are not claimed automatically; automatic rule outcomes are recorded.",
         f"A ply-cap game counts as a draw. Material adjudication (threshold {CAP_ADJUDICATION_THRESHOLD:.1f} points) is reported separately and never changes the official score.",
         "Scores are descriptive. The intervals are conservative 95% Hoeffding bounds over paired openings; no Elo is claimed.", "",
-        "| Rang | Agent | Score | IC 95% approx. | V-N-D | Parties | Nœuds / partie | Temps / partie |",
-        "|---:|---|---:|---:|---:|---:|---:|---:|",
+        "| Agent | Score descriptif | IC 95% approx. | V-N-D | Parties | Nœuds / partie | Temps / partie |",
+        "|---|---:|---:|---:|---:|---:|---:|",
     ]
-    for rank, row in enumerate(summary, 1):
+    for row in summary:
         lines.append(
-            f"| {rank} | {row['agent']} | {row['score_pct']}% | "
+            f"| {row['agent']} | {row['score_pct']}% | "
             f"{row['score_ci95_low_pct_approx']}–{row['score_ci95_high_pct_approx']}% | "
             f"{row['wins']}-{row['draws']}-{row['losses']} | {row['games']} | "
             f"{row['avg_nodes_per_game']} | {row['avg_think_seconds_per_game']} s |"
         )
+    lines += ["", "## Face-à-face", "", "| Première équipe | Deuxième équipe | Score première | IC 95% approx. |", "|---|---|---:|---:|"]
+    for row in matchup_rows:
+        lines.append(
+            f"| {row['first_agent']} | {row['second_agent']} | {row['first_score_pct']}% | "
+            f"{row['first_ci95_low_pct_approx']}–{row['first_ci95_high_pct_approx']}% |"
+        )
     lines += ["", "Les scores d’entraînement et de tournoi ne mesurent pas une force générale aux échecs."]
     (args.run_dir / "tournament_results.md").write_text("\n".join(lines) + "\n")
+    (args.run_dir / "tournament_metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
     print("\n".join(lines), flush=True)
 
 

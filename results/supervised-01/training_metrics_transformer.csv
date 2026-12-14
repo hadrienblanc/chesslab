@@ -1,0 +1,9 @@
+model,epoch,train_positions,validation_positions,train_loss,validation_mae,is_best_validation_checkpoint,elapsed_seconds
+transformer,1,4739,600,0.289934,0.558728,True,11.9
+transformer,2,4739,600,0.279104,0.574336,False,24.0
+transformer,3,4739,600,0.276752,0.557224,True,36.0
+transformer,4,4739,600,0.245343,0.575913,False,47.9
+transformer,5,4739,600,0.189721,0.530728,True,59.9
+transformer,6,4739,600,0.123753,0.491216,True,71.9
+transformer,7,4739,600,0.074447,0.435376,True,83.9
+transformer,8,4739,600,0.047264,0.365933,True,95.9

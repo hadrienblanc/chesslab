@@ -7,7 +7,7 @@ import chess
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 
-from tournament import Agent, play, random_opening, score_interval, terminal_value
+from tournament import Agent, choose_move, play, random_opening, score_interval, terminal_value
 
 
 class TournamentTests(unittest.TestCase):
@@ -43,7 +43,7 @@ class TournamentTests(unittest.TestCase):
     def test_ply_cap_is_an_official_draw_with_material_reported_separately(self):
         opening = chess.Board()
         opening.remove_piece_at(chess.D8)
-        board, result, termination, advantage, adjudicated, _ = play(
+        board, result, termination, advantage, adjudicated, _, claimable_draw = play(
             Agent("Material minimax"), Agent("CNN"), opening,
             SimpleNamespace(max_plies=0, depth=1),
         )
@@ -51,6 +51,22 @@ class TournamentTests(unittest.TestCase):
         self.assertEqual(termination, "ply_cap_draw")
         self.assertGreater(advantage, 3.0)
         self.assertEqual(adjudicated, "1-0")
+        self.assertFalse(claimable_draw)
+
+    def test_depth_one_node_count_does_not_double_count_leaves(self):
+        move, nodes, _ = choose_move(chess.Board(), Agent("Material minimax"), 1)
+        self.assertTrue(chess.Board().is_legal(move))
+        self.assertEqual(nodes, 21)
+
+    def test_per_player_stats_only_count_that_players_turns(self):
+        white, black = Agent("White"), Agent("Black")
+        _, _, _, _, _, stats, _ = play(
+            white, black, chess.Board(), SimpleNamespace(max_plies=2, depth=1),
+        )
+        self.assertGreater(stats["White"]["nodes"], 0)
+        self.assertGreater(stats["Black"]["nodes"], 0)
+        self.assertGreaterEqual(stats["White"]["seconds"], 0.0)
+        self.assertGreaterEqual(stats["Black"]["seconds"], 0.0)
 
 
 if __name__ == "__main__":

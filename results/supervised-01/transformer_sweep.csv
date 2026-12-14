@@ -1,0 +1,9 @@
+trial,config,learning_rate,parameters,best_epoch,validation_mae
+1,"{""dropout"": 0.0, ""feedforward"": 128, ""heads"": 4, ""layers"": 2, ""width"": 64}",0.0007,72513,8,0.365933
+2,"{""dropout"": 0.0, ""feedforward"": 128, ""heads"": 2, ""layers"": 2, ""width"": 48}",0.0007,48305,7,0.480035
+3,"{""dropout"": 0.1, ""feedforward"": 64, ""heads"": 2, ""layers"": 2, ""width"": 32}",0.0007,19873,7,0.528866
+4,"{""dropout"": 0.0, ""feedforward"": 128, ""heads"": 4, ""layers"": 1, ""width"": 48}",0.0003,26241,8,0.555371
+5,"{""dropout"": 0.1, ""feedforward"": 128, ""heads"": 2, ""layers"": 1, ""width"": 48}",0.0003,26241,5,0.556747
+6,"{""dropout"": 0.0, ""feedforward"": 128, ""heads"": 2, ""layers"": 1, ""width"": 32}",0.0003,15489,8,0.555037
+7,"{""dropout"": 0.0, ""feedforward"": 128, ""heads"": 4, ""layers"": 2, ""width"": 32}",0.0007,28193,8,0.509505
+8,"{""dropout"": 0.1, ""feedforward"": 128, ""heads"": 4, ""layers"": 1, ""width"": 32}",0.001,15489,4,0.556756

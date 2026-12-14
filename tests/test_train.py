@@ -32,6 +32,5 @@ class TrainingDataTests(unittest.TestCase):
             self.assertGreaterEqual(config["feedforward"], config["width"])
             self.assertGreater(learning_rate, 0)
 
-
 if __name__ == "__main__":
     unittest.main()

@@ -72,17 +72,21 @@ fn is_automatic_draw(board: &Board, position: &Position) -> bool {
         || insufficient_material(board)
 }
 
+fn is_en_passant(board: &Board, mv: ChessMove) -> bool {
+    board.piece_on(mv.get_source()) == Some(Piece::Pawn)
+        && board.en_passant().map(|square| square.uforward(board.side_to_move())) == Some(mv.get_dest())
+        && board.piece_on(mv.get_dest()).is_none()
+}
+
 fn is_capture(board: &Board, mv: ChessMove) -> bool {
     board.piece_on(mv.get_dest()).is_some()
-        || (board.piece_on(mv.get_source()) == Some(Piece::Pawn)
-            && board.en_passant() == Some(mv.get_dest()))
+        || is_en_passant(board, mv)
 }
 
 fn move_resets_draw_counters(board: &Board, mv: ChessMove) -> bool {
     board.piece_on(mv.get_source()) == Some(Piece::Pawn)
         || board.piece_on(mv.get_dest()).is_some()
-        || (board.piece_on(mv.get_source()) == Some(Piece::Pawn)
-            && board.en_passant() == Some(mv.get_dest()))
+        || is_en_passant(board, mv)
 }
 
 fn parse_uci_move(board: &Board, text: &str) -> Option<ChessMove> {
@@ -91,12 +95,33 @@ fn parse_uci_move(board: &Board, text: &str) -> Option<ChessMove> {
 
 fn parse_position(parts: &[&str]) -> Option<Position> {
     let (mut board, mut halfmove_clock, mut index) = if parts.get(1) == Some(&"startpos") {
+        if parts.get(2).is_some_and(|part| *part != "moves") {
+            return None;
+        }
         (Board::default(), 0, 2)
     } else if parts.get(1) == Some(&"fen") {
         let end = parts.iter().position(|part| *part == "moves").unwrap_or(parts.len());
         let fen = parts.get(2..end)?.join(" ");
-        let halfmove = fen.split_whitespace().nth(4)?.parse::<u16>().ok()?;
-        (Board::from_str(&fen).ok()?, halfmove, end)
+        let fields: Vec<&str> = fen.split_whitespace().collect();
+        if fields.len() != 4 && fields.len() != 6 {
+            return None;
+        }
+        let halfmove = fields.get(4).unwrap_or(&"0").parse::<u16>().ok()?;
+        if let Some(fullmove) = fields.get(5) {
+            if fullmove.parse::<u32>().ok()? == 0 {
+                return None;
+            }
+        }
+        if fields[0].matches('K').count() != 1 || fields[0].matches('k').count() != 1 {
+            return None;
+        }
+        let parsed = Board::from_str(&fen).ok()?;
+        if (parsed.pieces(Piece::King) & parsed.color_combined(Color::White)).popcnt() != 1
+            || (parsed.pieces(Piece::King) & parsed.color_combined(Color::Black)).popcnt() != 1
+        {
+            return None;
+        }
+        (parsed, halfmove, end)
     } else {
         return None;
     };
@@ -201,7 +226,9 @@ fn quiescence(
         let child_hash = child.get_hash();
         let repetition_claim = position.hashes.iter().filter(|hash| **hash == child_hash).count() >= 2;
         let fifty_move_claim = position.halfmove_clock >= 99 && !resets;
-        let score = if repetition_claim || fifty_move_claim {
+        let can_claim_after_move = (repetition_claim || fifty_move_claim)
+            && child.status() != BoardStatus::Checkmate;
+        let score = if can_claim_after_move {
             0
         } else {
             let previous_halfmove = position.halfmove_clock;
@@ -258,16 +285,18 @@ fn negamax(
         let child_hash = child.get_hash();
         let repetition_claim = position.hashes.iter().filter(|hash| **hash == child_hash).count() >= 2;
         let fifty_move_claim = position.halfmove_clock >= 99 && !resets;
-        let score = if repetition_claim || fifty_move_claim {
+        let can_claim_after_move = (repetition_claim || fifty_move_claim)
+            && child.status() != BoardStatus::Checkmate;
+        let score = if can_claim_after_move {
             0
         } else {
             let previous_halfmove = position.halfmove_clock;
             position.halfmove_clock = if resets { 0 } else { previous_halfmove.saturating_add(1) };
             position.hashes.push(child_hash);
-            let score = -negamax(&child, position, depth - 1, -beta, -alpha, ply + 1, context)?;
+            let searched = negamax(&child, position, depth - 1, -beta, -alpha, ply + 1, context);
             position.hashes.pop();
             position.halfmove_clock = previous_halfmove;
-            score
+            -searched?
         };
         if score > best {
             best = score;
@@ -275,8 +304,11 @@ fn negamax(
         if score > alpha {
             alpha = score;
         }
-        if alpha >= beta || context.interrupted() {
+        if alpha >= beta {
             break;
+        }
+        if context.interrupted() {
+            return None;
         }
     }
     Some(best)
@@ -295,11 +327,8 @@ fn search_depth(board: &Board, position: &mut Position, depth: u8,
     let mut moves: Vec<ChessMove> = MoveGen::new_legal(board).collect();
     moves.sort_by_key(|mv| mv.to_string());
     let mut best_move = moves.first().copied();
-    let mut best = if is_claimable_draw(board, position) { 0 } else { -MATE };
+    let mut best = -MATE;
     let mut alpha = -MATE;
-    if best == 0 {
-        alpha = 0;
-    }
     for mv in moves {
         if context.interrupted() {
             return None;
@@ -309,16 +338,18 @@ fn search_depth(board: &Board, position: &mut Position, depth: u8,
         let child_hash = child.get_hash();
         let repetition_claim = position.hashes.iter().filter(|hash| **hash == child_hash).count() >= 2;
         let fifty_move_claim = position.halfmove_clock >= 99 && !resets;
-        let score = if repetition_claim || fifty_move_claim {
+        let can_claim_after_move = (repetition_claim || fifty_move_claim)
+            && child.status() != BoardStatus::Checkmate;
+        let score = if can_claim_after_move {
             0
         } else {
             let previous_halfmove = position.halfmove_clock;
             position.halfmove_clock = if resets { 0 } else { previous_halfmove.saturating_add(1) };
             position.hashes.push(child_hash);
-            let value = -negamax(&child, position, depth.saturating_sub(1), -MATE, -alpha, 1, context)?;
+            let searched = negamax(&child, position, depth.saturating_sub(1), -MATE, -alpha, 1, context);
             position.hashes.pop();
             position.halfmove_clock = previous_halfmove;
-            value
+            -searched?
         };
         if score > best {
             best = score;
@@ -369,17 +400,20 @@ fn parse_go(parts: &[&str], side_to_move: Color) -> SearchLimits {
     };
     let infinite = parts.contains(&"infinite");
     let depth = value("depth").map(|n| n.clamp(1, MAX_DEPTH as u64) as u8)
-        .unwrap_or(if infinite { MAX_DEPTH } else { 8 });
+        .unwrap_or(if infinite { MAX_DEPTH } else { 4 });
     let max_nodes = value("nodes").filter(|n| *n > 0);
     let movetime = value("movetime");
     let (remaining, increment) = match side_to_move {
         Color::White => (value("wtime"), value("winc").unwrap_or(0)),
         Color::Black => (value("btime"), value("binc").unwrap_or(0)),
     };
-    let time_budget = movetime.or_else(|| remaining.map(|ms| {
-        let reserve = 10.min(ms);
-        (ms.saturating_sub(reserve) / 25 + increment.saturating_mul(3) / 4).max(5)
-    }));
+    const TIME_OVERHEAD_MS: u64 = 30;
+    let time_budget = movetime.map(|ms| ms.saturating_sub(TIME_OVERHEAD_MS))
+        .or_else(|| remaining.map(|ms| {
+            let usable = ms.saturating_sub(TIME_OVERHEAD_MS);
+            let allocation = usable / 25 + increment.saturating_mul(3) / 4;
+            allocation.min(usable)
+        }));
     let deadline = time_budget.map(|ms| Instant::now() + Duration::from_millis(ms));
     SearchLimits { max_depth: depth, max_nodes, deadline }
 }
@@ -403,14 +437,21 @@ fn main() {
     thread::spawn(move || {
         for line in io::stdin().lock().lines() {
             match line {
-                Ok(line) if sender.send(line).is_ok() => {}
-                _ => break,
+            Ok(line) => {
+                if sender.send(line).is_err() {
+                    break;
+                }
+            }
+            Err(_) => break,
             }
         }
     });
 
     let output = Arc::new(Mutex::new(BufWriter::new(io::stdout())));
-    let mut position = Position { board: Board::default(), hashes: vec![Board::default().get_hash()], halfmove_clock: 0 };
+    let initial_board = Board::default();
+    let initial_hash = initial_board.get_hash();
+    let mut position = Position { board: initial_board, hashes: vec![initial_hash], halfmove_clock: 0 };
+    let mut position_valid = true;
     let mut active: Option<(Arc<AtomicBool>, JoinHandle<()>)> = None;
     while let Ok(line) = receiver.recv() {
         let parts: Vec<&str> = line.split_whitespace().collect();
@@ -424,17 +465,30 @@ fn main() {
             "ucinewgame" => {
                 stop_search(&mut active);
                 let board = Board::default();
-                position = Position { board, hashes: vec![board.get_hash()], halfmove_clock: 0 };
+                let hash = board.get_hash();
+                position = Position { board, hashes: vec![hash], halfmove_clock: 0 };
+                position_valid = true;
             }
             "position" => {
                 stop_search(&mut active);
                 match parse_position(&parts) {
-                    Some(parsed) => position = parsed,
-                    None => write_line(&output, "info string invalid position command"),
+                    Some(parsed) => {
+                        position = parsed;
+                        position_valid = true;
+                    }
+                    None => {
+                        position_valid = false;
+                        write_line(&output, "info string invalid position command");
+                    }
                 }
             }
             "go" => {
                 stop_search(&mut active);
+                if !position_valid {
+                    write_line(&output, "info string cannot search an invalid position");
+                    write_line(&output, "bestmove 0000");
+                    continue;
+                }
                 let stop = Arc::new(AtomicBool::new(false));
                 let worker_stop = Arc::clone(&stop);
                 let worker_output = Arc::clone(&output);
@@ -500,6 +554,40 @@ mod tests {
     }
 
     #[test]
+    fn accepts_four_field_fen_and_defaults_halfmove_clock() {
+        let position = parse_position(&["position", "fen", "7k/8/8/8/8/8/8/K7", "w", "-", "-"])
+            .unwrap();
+        assert_eq!(position.halfmove_clock, 0);
+    }
+
+    #[test]
+    fn rejects_fen_without_both_kings() {
+        assert!(parse_position(&["position", "fen", "8/8/8/8/8/8/8/8", "w", "-", "-"])
+            .is_none());
+    }
+
+    #[test]
+    fn en_passant_is_a_capture_and_resets_the_draw_clock() {
+        let position = parse_position(&[
+            "position", "fen", "7k/8/8/3pP3/8/8/8/K7", "w", "-", "d6", "0", "1",
+        ])
+        .unwrap();
+        let mv = parse_uci_move(&position.board, "e5d6").unwrap();
+        assert!(is_en_passant(&position.board, mv));
+        assert!(is_capture(&position.board, mv));
+        assert!(move_resets_draw_counters(&position.board, mv));
+    }
+
+    #[test]
+    fn time_budget_never_exceeds_available_time() {
+        let now = Instant::now();
+        let fast = parse_go(&["go", "wtime", "50", "winc", "2000"], Color::White);
+        assert!(fast.deadline.unwrap() <= now + Duration::from_millis(50));
+        let short_movetime = parse_go(&["go", "movetime", "10"], Color::White);
+        assert!(short_movetime.deadline.unwrap() <= now + Duration::from_millis(10));
+    }
+
+    #[test]
     fn recognizes_automatic_seventy_five_move_draw() {
         let parts: Vec<&str> = "position fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 150 76"
             .split_whitespace().collect();
@@ -511,13 +599,14 @@ mod tests {
     fn uci_search_returns_a_legal_move() {
         let mut position = parse_position(&["position", "startpos"]).unwrap();
         let stop = AtomicBool::new(false);
+        let board = position.board.clone();
         let result = search(
-            &position.board,
+            &board,
             &mut position,
             SearchLimits { max_depth: 2, max_nodes: None, deadline: None },
             &stop,
         );
-        assert!(result.best_move.is_some_and(|mv| position.board.legal(mv)));
+        assert!(result.best_move.is_some_and(|mv| board.legal(mv)));
         assert_eq!(result.completed_depth, 2);
     }
 }

@@ -1,0 +1,53 @@
+{
+  "seed": 20261214,
+  "games": 100,
+  "max_plies": 64,
+  "epochs": 8,
+  "batch_size": 128,
+  "learning_rate": 0.0007,
+  "transformer_trials": 8,
+  "device": "cpu",
+  "python": "3.13.18",
+  "platform": "Linux-5.15.0-208-generic-x86_64-with-glibc2.39",
+  "torch": "2.15.0+cpu",
+  "numpy": "2.5.5",
+  "python_chess": "1.11.2",
+  "source_commit_at_run_start": "1598441483a49787caca03eeced9e8225f904bac",
+  "target": "tanh(material_cp_from_side_to_move / 4.0)",
+  "split_games": {
+    "train": 80,
+    "validation": 10,
+    "test": 10
+  },
+  "split_positions": {
+    "train": 4739,
+    "validation": 600,
+    "test": 600
+  },
+  "models": [
+    {
+      "model": "cnn",
+      "config": null,
+      "parameter_count": 74057,
+      "best_epoch": 1,
+      "validation_mae": 0.5554273576933045,
+      "test_mae": 0.6653103810857036,
+      "sweep_trials": 1
+    },
+    {
+      "model": "transformer",
+      "config": {
+        "width": 64,
+        "heads": 4,
+        "feedforward": 128,
+        "layers": 2,
+        "dropout": 0.0
+      },
+      "parameter_count": 72513,
+      "best_epoch": 8,
+      "validation_mae": 0.36593321066702905,
+      "test_mae": 0.3263648962383702,
+      "sweep_trials": 8
+    }
+  ]
+}

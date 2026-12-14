@@ -13,6 +13,10 @@ case "$RUN_DIR" in
   *) RUN_DIR="$PWD/$RUN_DIR" ;;
 esac
 mkdir -p "$RUN_DIR"
+if [ -n "$(ls -A "$RUN_DIR")" ]; then
+  echo "Run directory must be empty: $RUN_DIR" >&2
+  exit 2
+fi
 cd "$SCRIPT_DIR"
 
 uv run --locked python python/train.py \
@@ -27,4 +31,5 @@ uv run --locked python python/tournament.py \
   --games-per-pair 4 \
   --max-plies 80 \
   --opening-plies 8 \
-  --depth 2
+  --depth 2 \
+  --training-metadata "$RUN_DIR/run_metadata.json"
