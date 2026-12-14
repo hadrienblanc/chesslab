@@ -1,5 +1,9 @@
 # ChessLab
 
+<p align="center">
+  <img src="assets/readme.jpg" alt="A gorilla looking at a chess knight" width="520">
+</p>
+
 ChessLab is a small, reproducible experiment comparing three chess position evaluators:
 
 1. **Material minimax**, a hand-written piece-value evaluator with a fixed-depth search.
