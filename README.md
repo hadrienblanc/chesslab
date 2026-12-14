@@ -66,8 +66,8 @@ uv run --locked python -m unittest discover -s tests -v
 - `training_metrics_*.csv`: error by epoch
 - `transformer_sweep.csv`: each tried configuration
 - `tournament_results.md`: the games
-- `results/supervised-01/`: the published reports
-- `results/legacy-selfplay-01/`: an older demo
+- [results/article.md](results/article.md): a short reading of this run, in French
+- [results/reference](results/reference): the raw tables, for checking a number
 
 Checkpoints stay out of Git.
 
