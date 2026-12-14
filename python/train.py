@@ -56,6 +56,7 @@ def make_dataset(games: int, max_plies: int, seed: int):
     test_ids = set(game_ids[:test_count])
     validation_ids = set(game_ids[test_count:test_count + validation_count])
     splits = {name: ([], []) for name in ("train", "validation", "test")}
+    seen_features: set[tuple[str, ...]] = set()
 
     for game_id in range(games):
         if game_id in test_ids:
@@ -66,6 +67,12 @@ def make_dataset(games: int, max_plies: int, seed: int):
             split = "train"
         boards, labels = splits[split]
         for board in random_playout(max_plies, rng):
+            # The models do not consume move counters, so deduplicate on their shared
+            # position features (placement, turn, castling, en-passant) across splits.
+            feature_key = tuple(board.fen().split()[:4])
+            if feature_key in seen_features:
+                continue
+            seen_features.add(feature_key)
             boards.append(board)
             labels.append(material_value_for_turn(board))
 

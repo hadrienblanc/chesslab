@@ -1,6 +1,7 @@
 import unittest
 import sys
 import tempfile
+import pickle
 from pathlib import Path
 
 import chess
@@ -9,6 +10,10 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 
 from models import create_model, encode_boards, load_model, material_value_for_turn
+
+
+class UntrustedPayload:
+    pass
 
 
 class ModelInputTests(unittest.TestCase):
@@ -46,11 +51,18 @@ class ModelInputTests(unittest.TestCase):
             self.assertEqual(tuple(output.shape), (2, 1))
         self.assertLess(max(counts) / min(counts), 1.15)
 
-    def test_old_checkpoint_is_rejected_and_loaded_weights_are_safe(self):
+    def test_old_checkpoint_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "old.pt"
             torch.save({"architecture": "cnn", "state_dict": {}}, path)
             with self.assertRaisesRegex(ValueError, "Unsupported checkpoint format"):
+                load_model(str(path), torch.device("cpu"))
+
+    def test_weights_only_loader_rejects_arbitrary_python_objects(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "untrusted.pt"
+            torch.save({"payload": UntrustedPayload()}, path)
+            with self.assertRaises(pickle.UnpicklingError):
                 load_model(str(path), torch.device("cpu"))
 
 

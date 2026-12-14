@@ -12,11 +12,11 @@ The neural models start from random weights and learn to predict a material-base
 
 - `python/train.py` creates one seeded dataset from legal random move sequences, with some preference for captures to include material-changing positions. No model plays games against itself or another model.
 - Each position receives the same reference target, `tanh(material_score / 4)`, from the side-to-move's perspective.
-- Whole random playouts are assigned to train, validation, or test, so positions from one playout do not leak across splits.
+- Whole random playouts are assigned to train, validation, or test, and duplicate model input positions are removed across splits.
 - CNN and Transformer use identical positions, targets, and batch orders. Model initialization has its own deterministic seed; every Transformer trial records its seed and parameter count.
-- The Transformer tries eight seeded combinations of width, attention heads, feed-forward size, layer count, dropout, and learning rate. It selects by validation MAE only; the held-out test split is evaluated once after selection. Increase `--transformer-trials` to explore more settings.
+- By default, the Transformer tries eight seeded combinations of width, attention heads, feed-forward size, layer count, dropout, and learning rate. The two-hour command below allows up to 144 candidates from this grid. It selects by validation MAE only; the held-out test split is evaluated once after selection. The actual number of completed trials is recorded in the sweep CSV and metadata.
 - Validation MAE is reported each epoch; the best validation checkpoint is kept, then scored once on held-out test positions. The test set is not used to select checkpoints.
-- For a timed run, pass `--duration-seconds` to `python/train.py`. The CNN baseline trains once; Transformer trials then continue through the seeded parameter grid until the wall-clock budget expires, finishing the current epoch before stopping. Only validation MAE selects the saved Transformer.
+- For a timed run, pass `--duration-seconds` to `python/train.py`. The CNN baseline trains once; Transformer trials then continue through the seeded parameter grid until the wall-clock budget expires, finishing the current epoch before stopping. Only validation MAE selects the saved Transformer. This intentionally gives the Transformer a larger tuning budget than the fixed CNN baseline, so results compare these trained configurations and do not establish which architecture is inherently stronger.
 
 The target deliberately uses the same material score as the baseline. This isolates whether each architecture can learn that function; it does not measure general chess skill. A later experiment could replace the labels with evaluations from a stronger teacher, such as Stockfish, while keeping the dataset and tournament protocol fixed.
 
@@ -75,6 +75,8 @@ The output directory contains:
 uv run --locked python -m unittest discover -s tests -v
 cargo test --manifest-path rust/Cargo.toml
 ```
+
+Rust tests and binaries need a native system linker. If that is unavailable, `rust-analyzer analysis-stats --disable-build-scripts --disable-proc-macros rust` can still type-check the source and test module without linking; it does not replace running the Rust tests.
 
 ## License
 
