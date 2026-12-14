@@ -10,6 +10,7 @@ Folder [02-library](02-library).
 - `training_metrics_cnn.csv`: convolutional net error at each pass.
 - `training_metrics_transformer.csv`: width-128 Transformer, pass by pass.
 - `stockfish_matches.csv`: the 24 games against Stockfish 19 at skill 3.
+- `iteration_duel.csv`: the 24 games of iteration 01 against iteration 02.
 
 ## Two-hour training
 
