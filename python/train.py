@@ -17,6 +17,7 @@ import numpy as np
 import torch
 from torch import nn
 
+from library_build import load_labeled_splits
 from models import (
     CHECKPOINT_FORMAT,
     DEFAULT_TRANSFORMER_CONFIG,
@@ -186,11 +187,28 @@ def fit_model(name: str, config: dict | None, learning_rate: float, args,
     }
 
 
+def fixed_transformer(width: int, learning_rate: float):
+    if width % 4 != 0 or width < 4:
+        raise ValueError("transformer width must be a positive multiple of 4")
+    config = {
+        "width": width,
+        "heads": 4,
+        "feedforward": width * 4,
+        "layers": 2,
+        "dropout": 0.0,
+    }
+    return [(config, learning_rate)]
+
+
 def run_model(name: str, args, device: torch.device, out_dir: Path,
               train_data, validation_data, test_data, epoch_orders,
               deadline: float | None = None):
-    candidates = [(None, args.learning_rate)] if name == "cnn" else transformer_configs(
-        args.transformer_trials, args.seed + 20_261)
+    if name == "cnn":
+        candidates = [(None, args.learning_rate)]
+    elif getattr(args, "transformer_width", None):
+        candidates = fixed_transformer(args.transformer_width, args.learning_rate)
+    else:
+        candidates = transformer_configs(args.transformer_trials, args.seed + 20_261)
     trial_rows = []
     best = None
     for trial, (config, learning_rate) in enumerate(candidates, 1):
@@ -279,13 +297,21 @@ def main():
     parser.add_argument("--learning-rate", type=float, default=0.0007)
     parser.add_argument("--transformer-trials", type=int, default=8,
                         help="Number of Transformer configurations ranked on validation MAE only.")
+    parser.add_argument("--transformer-width", type=int, default=None,
+                        help="Train one Transformer of this width instead of the small sweep.")
+    parser.add_argument("--positions", type=Path, default=None,
+                        help="JSONL library with fen, split and Stockfish label. Skips random games.")
     parser.add_argument("--duration-seconds", type=int, default=None,
                         help="Optional wall-clock training budget; Transformer trials stop at the deadline.")
     parser.add_argument("--seed", type=int, default=20261214)
     parser.add_argument("--run-dir", type=Path, default=None)
     args = parser.parse_args()
-    if args.games < 10 or args.max_plies < 8 or args.epochs < 1 or args.batch_size < 1 or args.transformer_trials < 1:
-        parser.error("--games must be >= 10, --max-plies >= 8, and epochs/batch-size/trials positive")
+    if args.epochs < 1 or args.batch_size < 1 or args.transformer_trials < 1:
+        parser.error("epochs, batch-size and transformer-trials must be positive")
+    if args.positions is None and (args.games < 10 or args.max_plies < 8):
+        parser.error("--games must be >= 10 and --max-plies >= 8")
+    if args.transformer_width is not None and args.transformer_width % 4 != 0:
+        parser.error("--transformer-width must be a multiple of 4")
     if args.duration_seconds is not None and args.duration_seconds < 1:
         parser.error("--duration-seconds must be positive")
     if args.seed < 0 or args.learning_rate <= 0:
@@ -302,7 +328,14 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     out_dir = (args.run_dir or Path("runs") / time.strftime("%Y%m%d-%H%M%S")).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
-    splits, split_games = make_dataset(args.games, args.max_plies, args.seed)
+    library_summary = None
+    if args.positions is None:
+        splits, split_games = make_dataset(args.games, args.max_plies, args.seed)
+        target = "tanh(material_pawns_from_side_to_move / 4.0)"
+    else:
+        splits, library_summary = load_labeled_splits(args.positions)
+        split_games = None
+        target = "tanh(stockfish_cp_from_side_to_move / 400)"
     epoch_rng = np.random.default_rng(args.seed + 1)
     epoch_orders = [epoch_rng.permutation(len(splits["train"][0])) for _ in range(args.epochs)]
 
@@ -313,7 +346,9 @@ def main():
         "epochs": args.epochs,
         "batch_size": args.batch_size,
         "learning_rate": args.learning_rate,
-        "transformer_trials": args.transformer_trials,
+        "transformer_trials": 1 if args.transformer_width else args.transformer_trials,
+        "transformer_width": args.transformer_width,
+        "positions": str(args.positions) if args.positions else None,
         "duration_seconds": args.duration_seconds,
         "device": str(device),
         "python": sys.version.split()[0],
@@ -323,9 +358,10 @@ def main():
         "python_chess": chess.__version__,
         "source_commit_at_run_start": git_revision(),
         "source_worktree_dirty_at_run_start": git_worktree_dirty(),
-        "target": "tanh(material_pawns_from_side_to_move / 4.0)",
+        "target": target,
         "split_games": split_games,
         "split_positions": {name: len(items[0]) for name, items in splits.items()},
+        "library": library_summary,
     }
     (out_dir / "run_metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
     print(f"Starting supervised training from random weights; device={device}; output={out_dir}", flush=True)

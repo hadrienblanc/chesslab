@@ -1,0 +1,17 @@
+model,epoch,train_positions,validation_positions,train_loss,validation_mae,is_best_validation_checkpoint,elapsed_seconds
+transformer,1,6185,814,0.147108,0.332367,True,35.7
+transformer,2,6185,814,0.099533,0.322935,True,71.0
+transformer,3,6185,814,0.099151,0.318023,True,106.0
+transformer,4,6185,814,0.097555,0.322427,False,141.1
+transformer,5,6185,814,0.095864,0.316002,True,176.1
+transformer,6,6185,814,0.093788,0.316719,False,211.7
+transformer,7,6185,814,0.090495,0.327229,False,247.3
+transformer,8,6185,814,0.086970,0.315924,True,282.7
+transformer,9,6185,814,0.084272,0.310510,True,317.7
+transformer,10,6185,814,0.078848,0.329779,False,352.8
+transformer,11,6185,814,0.075185,0.326752,False,387.4
+transformer,12,6185,814,0.070631,0.324016,False,422.6
+transformer,13,6185,814,0.063446,0.333631,False,457.7
+transformer,14,6185,814,0.060283,0.336566,False,493.0
+transformer,15,6185,814,0.054706,0.346597,False,528.8
+transformer,16,6185,814,0.049183,0.333543,False,564.4

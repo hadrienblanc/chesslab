@@ -7,3 +7,5 @@ runs/
 *.log
 *.pt
 *.zip
+data/library/raw/
+tools/

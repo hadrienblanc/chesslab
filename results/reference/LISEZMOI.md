@@ -1,6 +1,15 @@
 # Raw reference
 
-These files are the trace of the run. The short note is iteration [01](../01-two-hours.md).
+These files are the trace of each run. The short notes are iterations [02](../02-library.md) and [01](../01-two-hours.md).
+
+## Library
+
+Folder [02-library](02-library).
+
+- `run_metadata.json`: sizes, the Stockfish-note lesson, final error.
+- `training_metrics_cnn.csv`: convolutional net error at each pass.
+- `training_metrics_transformer.csv`: width-128 Transformer, pass by pass.
+- `stockfish_matches.csv`: the 24 games against Stockfish 19 at skill 3.
 
 ## Two-hour training
 

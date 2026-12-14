@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="200" viewBox="0 0 720 200" role="img" aria-label="Test error on Stockfish notes. Transformer 0.311. CNN 0.320. Lower is better.">
+  <rect width="720" height="200" fill="#f7f5f2"/>
+  <text x="28" y="36" font-family="Georgia, 'Times New Roman', serif" font-size="22" fill="#1c1c1c">Stockfish-note error</text>
+  <text x="28" y="58" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#5c5852">Test MAE. Lower is better. A different lesson from iteration 01.</text>
+  <text x="28" y="108" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1c1c1c">Transformer</text>
+  <rect x="140" y="90" width="467" height="26" fill="#1c1c1c"/>
+  <text x="617" y="108" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1c1c1c">0.311</text>
+  <text x="28" y="156" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1c1c1c">CNN</text>
+  <rect x="140" y="138" width="480" height="26" fill="#1f4b6e"/>
+  <text x="630" y="156" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1c1c1c">0.320</text>
+</svg>

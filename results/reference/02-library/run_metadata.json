@@ -1,0 +1,74 @@
+{
+  "seed": 20261214,
+  "games": 100,
+  "max_plies": 64,
+  "epochs": 16,
+  "batch_size": 128,
+  "learning_rate": 0.001,
+  "transformer_trials": 1,
+  "transformer_width": 128,
+  "positions": "data/library/labeled.jsonl",
+  "duration_seconds": 14400,
+  "device": "cpu",
+  "python": "3.13.18",
+  "platform": "Linux-5.15.0-208-generic-x86_64-with-glibc2.39",
+  "torch": "2.15.0+cpu",
+  "numpy": "2.5.5",
+  "python_chess": "1.11.2",
+  "source_commit_at_run_start": "360c6ec3bf5247c6be3debb64ee4599853e6acf1",
+  "source_worktree_dirty_at_run_start": true,
+  "target": "tanh(stockfish_cp_from_side_to_move / 400)",
+  "split_games": null,
+  "split_positions": {
+    "train": 6185,
+    "validation": 814,
+    "test": 816
+  },
+  "library": {
+    "positions": 7815,
+    "by_phase": {
+      "opening": 2130,
+      "middlegame": 3519,
+      "endgame": 2166
+    },
+    "by_source": {
+      "lichess-elite-2025-11": 6000,
+      "sts": 1497,
+      "silent-but-deadly": 134,
+      "fortresses": 166,
+      "kaufman": 18
+    },
+    "by_split": {
+      "train": 6185,
+      "validation": 814,
+      "test": 816
+    }
+  },
+  "models": [
+    {
+      "model": "cnn",
+      "config": null,
+      "parameter_count": 74057,
+      "best_epoch": 13,
+      "validation_mae": 0.3321492827553951,
+      "test_mae": 0.3198749002967368,
+      "sweep_trials": 1
+    },
+    {
+      "model": "transformer",
+      "config": {
+        "width": 128,
+        "heads": 4,
+        "feedforward": 512,
+        "layers": 2,
+        "dropout": 0.0
+      },
+      "parameter_count": 407681,
+      "best_epoch": 9,
+      "validation_mae": 0.31050969519480554,
+      "test_mae": 0.3109701757934803,
+      "sweep_trials": 1
+    }
+  ],
+  "elapsed_training_seconds": 714.3
+}
