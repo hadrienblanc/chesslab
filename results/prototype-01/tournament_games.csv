@@ -1,0 +1,7 @@
+game,white,black,result,termination,white_material_advantage,nodes,seconds
+1,Material minimax,CNN,1-0,rules,33.8,13025,28.947
+2,CNN,Material minimax,0-1,material_at_ply_cap,-31.0,11421,23.387
+3,Material minimax,Transformer,1-0,material_at_ply_cap,28.5,15809,47.066
+4,Transformer,Material minimax,0-1,rules,-23.1,15206,47.068
+5,CNN,Transformer,1/2-1/2,rules,0.2,14645,68.681
+6,Transformer,CNN,1/2-1/2,rules,-14.4,13049,62.394

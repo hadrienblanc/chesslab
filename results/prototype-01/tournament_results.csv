@@ -1,0 +1,4 @@
+agent,games,wins,draws,losses,points,nodes,seconds,score_pct,avg_nodes_per_game,avg_think_seconds_per_game
+Material minimax,4,4,0,0,4.0,55461,146.46762779681012,100.0,13865,36.617
+CNN,4,0,2,2,1.0,52140,183.40915512977517,25.0,13035,45.852
+Transformer,4,0,2,2,1.0,58709,225.20922138306196,25.0,14677,56.302

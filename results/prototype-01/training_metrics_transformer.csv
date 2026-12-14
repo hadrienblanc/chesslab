@@ -1,0 +1,4 @@
+model,iteration,games,white_wins,black_wins,draws,capped_games,positions,train_loss,elapsed_seconds
+transformer,1,3,0,0,0,3,144,0.143881,6.5
+transformer,2,3,0,0,0,3,288,0.164888,13.1
+transformer,3,3,0,0,0,3,432,0.228886,20.9

@@ -1,0 +1,18 @@
+[project]
+name = "chess-selfplay-lab"
+version = "0.1.0"
+description = "A small self-play experiment comparing chess evaluation models"
+requires-python = ">=3.12"
+dependencies = [
+  "python-chess>=1.999",
+  "numpy>=2.0",
+  "torch>=2.6",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
