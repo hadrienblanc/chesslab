@@ -122,7 +122,8 @@ def transformer_configs(trials: int, seed: int):
 
 
 def fit_model(name: str, config: dict | None, learning_rate: float, args,
-              device: torch.device, train_data, validation_data, epoch_orders, trial: int = 1):
+              device: torch.device, train_data, validation_data, epoch_orders, trial: int = 1,
+              deadline: float | None = None):
     # Candidates share positions, labels, and batch order, with distinct deterministic init seeds.
     effective_seed = args.seed + trial * 1_000_003
     random.seed(args.seed)
@@ -143,6 +144,8 @@ def fit_model(name: str, config: dict | None, learning_rate: float, args,
     best_state = None
 
     for epoch, order in enumerate(epoch_orders, 1):
+        if deadline is not None and time.monotonic() >= deadline:
+            break
         train_loss = train_epoch(model, train_boards, train_labels, device, optimizer,
                                  args.batch_size, order)
         validation_mae = mean_absolute_error(model, validation_boards, validation_labels, device)
@@ -177,14 +180,19 @@ def fit_model(name: str, config: dict | None, learning_rate: float, args,
 
 
 def run_model(name: str, args, device: torch.device, out_dir: Path,
-              train_data, validation_data, test_data, epoch_orders):
+              train_data, validation_data, test_data, epoch_orders,
+              deadline: float | None = None):
     candidates = [(None, args.learning_rate)] if name == "cnn" else transformer_configs(
         args.transformer_trials, args.seed + 20_261)
     trial_rows = []
     best = None
     for trial, (config, learning_rate) in enumerate(candidates, 1):
+        if deadline is not None and time.monotonic() >= deadline:
+            break
         result = fit_model(name, config, learning_rate, args, device,
-                           train_data, validation_data, epoch_orders, trial)
+                           train_data, validation_data, epoch_orders, trial, deadline)
+        if result["best_epoch"] == 0:
+            break
         trial_rows.append({
             "trial": trial,
             "effective_seed": result["effective_seed"],
@@ -214,7 +222,7 @@ def run_model(name: str, args, device: torch.device, out_dir: Path,
         "parameter_count": best["parameter_count"],
         "validation_mae": best["validation_mae"],
         "test_mae": test_mae,
-        "sweep_trials": len(candidates),
+        "sweep_trials": len(trial_rows),
     }, out_dir / f"{name}_latest.pt")
     if name == "transformer":
         with (out_dir / "transformer_sweep.csv").open("w", newline="") as handle:
@@ -229,7 +237,7 @@ def run_model(name: str, args, device: torch.device, out_dir: Path,
         "model": name, "config": best["config"],
         "parameter_count": best["parameter_count"], "best_epoch": best["best_epoch"],
         "validation_mae": best["validation_mae"], "test_mae": test_mae,
-        "sweep_trials": len(candidates),
+        "sweep_trials": len(trial_rows),
     }
 
 
@@ -264,11 +272,15 @@ def main():
     parser.add_argument("--learning-rate", type=float, default=0.0007)
     parser.add_argument("--transformer-trials", type=int, default=8,
                         help="Number of Transformer configurations ranked on validation MAE only.")
+    parser.add_argument("--duration-seconds", type=int, default=None,
+                        help="Optional wall-clock training budget; Transformer trials stop at the deadline.")
     parser.add_argument("--seed", type=int, default=20261214)
     parser.add_argument("--run-dir", type=Path, default=None)
     args = parser.parse_args()
     if args.games < 10 or args.max_plies < 8 or args.epochs < 1 or args.batch_size < 1 or args.transformer_trials < 1:
         parser.error("--games must be >= 10, --max-plies >= 8, and epochs/batch-size/trials positive")
+    if args.duration_seconds is not None and args.duration_seconds < 1:
+        parser.error("--duration-seconds must be positive")
     if args.seed < 0 or args.learning_rate <= 0:
         parser.error("--seed must be non-negative and --learning-rate must be positive")
 
@@ -278,6 +290,8 @@ def main():
         torch.backends.cudnn.benchmark = False
         torch.backends.cudnn.deterministic = True
 
+    started_monotonic = time.monotonic()
+    deadline = started_monotonic + args.duration_seconds if args.duration_seconds else None
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     out_dir = (args.run_dir or Path("runs") / time.strftime("%Y%m%d-%H%M%S")).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -293,6 +307,7 @@ def main():
         "batch_size": args.batch_size,
         "learning_rate": args.learning_rate,
         "transformer_trials": args.transformer_trials,
+        "duration_seconds": args.duration_seconds,
         "device": str(device),
         "python": sys.version.split()[0],
         "platform": platform.platform(),
@@ -312,8 +327,10 @@ def main():
     results = []
     for name in ("cnn", "transformer"):
         results.append(run_model(name, args, device, out_dir,
-                                 splits["train"], splits["validation"], splits["test"], epoch_orders))
+                                 splits["train"], splits["validation"], splits["test"], epoch_orders,
+                                 deadline))
     metadata["models"] = results
+    metadata["elapsed_training_seconds"] = round(time.monotonic() - started_monotonic, 1)
     (out_dir / "run_metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
     (out_dir / "TRAINING_COMPLETE").write_text("Both supervised model training runs completed.\n")
     print(f"TRAINING_COMPLETE {out_dir}", flush=True)

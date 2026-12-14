@@ -16,6 +16,7 @@ The neural models start from random weights and learn to predict a material-base
 - CNN and Transformer use identical positions, targets, and batch orders. Model initialization has its own deterministic seed; every Transformer trial records its seed and parameter count.
 - The Transformer tries eight seeded combinations of width, attention heads, feed-forward size, layer count, dropout, and learning rate. It selects by validation MAE only; the held-out test split is evaluated once after selection. Increase `--transformer-trials` to explore more settings.
 - Validation MAE is reported each epoch; the best validation checkpoint is kept, then scored once on held-out test positions. The test set is not used to select checkpoints.
+- For a timed run, pass `--duration-seconds` to `python/train.py`. The CNN baseline trains once; Transformer trials then continue through the seeded parameter grid until the wall-clock budget expires, finishing the current epoch before stopping. Only validation MAE selects the saved Transformer.
 
 The target deliberately uses the same material score as the baseline. This isolates whether each architecture can learn that function; it does not measure general chess skill. A later experiment could replace the labels with evaluations from a stronger teacher, such as Stockfish, while keeping the dataset and tournament protocol fixed.
 
@@ -42,6 +43,14 @@ The Rust program in `rust/` is a standalone depth-limited UCI reference engine. 
 uv sync --locked
 ./run_experiment.sh runs/my-run
 ```
+
+To spend about two hours training and tuning the Transformer, run:
+
+```bash
+uv run --locked python python/train.py --duration-seconds 7200 --transformer-trials 144 --run-dir runs/two-hour-tuning
+```
+
+This command runs training only. Run `python/tournament.py` afterwards to evaluate the saved CNN and selected Transformer against material minimax.
 
 The Python experiment does not need Rust. To build the optional UCI reference engine separately, install Rust, Cargo, and a native linker first:
 
