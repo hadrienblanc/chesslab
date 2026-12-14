@@ -4,6 +4,7 @@ One iteration, one file: `01-slug.md`, `02-slug.md`, `03-slug.md`.
 
 The same note is at the top of the project [README](../README.md).
 
+- [03 · Mix](03-mix.md)
 - [02 · Library](02-library.md)
 - [01 · Two hours](01-two-hours.md)
 

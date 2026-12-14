@@ -1,0 +1,14 @@
+{
+  "rule": "Keep only if the mix scores more than 12/24 against iteration 01. At 12-12, keep it only when its mean material is at least 0. The match against 02 does not decide.",
+  "versus_01": {
+    "points": 14.5,
+    "games": 24,
+    "mean_material_pawns": 10.47
+  },
+  "versus_02": {
+    "points": 15.0,
+    "games": 24,
+    "mean_material_pawns": 26.11
+  },
+  "kept": true
+}
