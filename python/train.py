@@ -21,9 +21,11 @@ from library_build import load_labeled_splits
 from models import (
     CHECKPOINT_FORMAT,
     DEFAULT_TRANSFORMER_CONFIG,
+    MATERIAL_SCALE,
     create_model,
     encode_boards,
     evaluate,
+    material_pawns_for_turn,
     material_value_for_turn,
 )
 
@@ -95,7 +97,12 @@ def train_epoch(model, boards, labels, device, optimizer, batch_size: int, order
         batch_boards = [boards[int(i)] for i in indices]
         target = torch.tensor([labels[int(i)] for i in indices], dtype=torch.float32, device=device)
         planes, tokens, aux = encode_boards(batch_boards, device)
-        prediction = model(planes, tokens, aux).squeeze(1)
+        material = None
+        if getattr(model, "residual", False):
+            material = torch.tensor(
+                [material_pawns_for_turn(board) / MATERIAL_SCALE for board in batch_boards],
+                dtype=torch.float32, device=device)
+        prediction = model(planes, tokens, aux, material).squeeze(1)
         loss = nn.functional.smooth_l1_loss(prediction, target)
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
@@ -187,7 +194,7 @@ def fit_model(name: str, config: dict | None, learning_rate: float, args,
     }
 
 
-def fixed_transformer(width: int, learning_rate: float):
+def fixed_transformer(width: int, learning_rate: float, residual: bool = False):
     if width % 4 != 0 or width < 4:
         raise ValueError("transformer width must be a positive multiple of 4")
     config = {
@@ -196,6 +203,7 @@ def fixed_transformer(width: int, learning_rate: float):
         "feedforward": width * 4,
         "layers": 2,
         "dropout": 0.0,
+        "residual": residual,
     }
     return [(config, learning_rate)]
 
@@ -206,7 +214,8 @@ def run_model(name: str, args, device: torch.device, out_dir: Path,
     if name == "cnn":
         candidates = [(None, args.learning_rate)]
     elif getattr(args, "transformer_width", None):
-        candidates = fixed_transformer(args.transformer_width, args.learning_rate)
+        candidates = fixed_transformer(
+            args.transformer_width, args.learning_rate, getattr(args, "residual", False))
     else:
         candidates = transformer_configs(args.transformer_trials, args.seed + 20_261)
     trial_rows = []
@@ -301,6 +310,10 @@ def main():
                         help="Train one Transformer of this width instead of the small sweep.")
     parser.add_argument("--positions", type=Path, default=None,
                         help="JSONL library with fen, split and Stockfish label. Skips random games.")
+    parser.add_argument("--residual", action="store_true",
+                        help="Add the network correction on top of the piece count.")
+    parser.add_argument("--transformer-only", action="store_true",
+                        help="Skip the convolutional net.")
     parser.add_argument("--duration-seconds", type=int, default=None,
                         help="Optional wall-clock training budget; Transformer trials stop at the deadline.")
     parser.add_argument("--seed", type=int, default=20261214)
@@ -312,6 +325,10 @@ def main():
         parser.error("--games must be >= 10 and --max-plies >= 8")
     if args.transformer_width is not None and args.transformer_width % 4 != 0:
         parser.error("--transformer-width must be a multiple of 4")
+    if args.residual and args.positions is None:
+        parser.error("--residual learns a Stockfish correction and needs --positions")
+    if args.residual and args.transformer_width is None:
+        parser.error("--residual needs --transformer-width")
     if args.duration_seconds is not None and args.duration_seconds < 1:
         parser.error("--duration-seconds must be positive")
     if args.seed < 0 or args.learning_rate <= 0:
@@ -336,6 +353,8 @@ def main():
         splits, library_summary = load_labeled_splits(args.positions)
         split_games = None
         target = "tanh(stockfish_cp_from_side_to_move / 400)"
+        if args.residual:
+            target = "tanh(material_pawns_from_side_to_move / 4 + network_correction)"
     epoch_rng = np.random.default_rng(args.seed + 1)
     epoch_orders = [epoch_rng.permutation(len(splits["train"][0])) for _ in range(args.epochs)]
 
@@ -359,6 +378,8 @@ def main():
         "source_commit_at_run_start": git_revision(),
         "source_worktree_dirty_at_run_start": git_worktree_dirty(),
         "target": target,
+        "lesson": "tanh(stockfish_cp_from_side_to_move / 400)" if args.positions else target,
+        "residual": args.residual,
         "split_games": split_games,
         "split_positions": {name: len(items[0]) for name, items in splits.items()},
         "library": library_summary,
@@ -368,7 +389,8 @@ def main():
     print("DATASET", metadata["split_positions"], flush=True)
 
     results = []
-    for name in ("cnn", "transformer"):
+    names = ("transformer",) if args.transformer_only or args.residual else ("cnn", "transformer")
+    for name in names:
         results.append(run_model(name, args, device, out_dir,
                                  splits["train"], splits["validation"], splits["test"], epoch_orders,
                                  deadline))

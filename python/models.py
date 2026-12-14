@@ -64,12 +64,17 @@ def material_score_white(board: chess.Board) -> float:
                for piece in board.piece_map().values())
 
 
-def material_value_for_turn(board: chess.Board) -> float:
-    """Smooth material target in [-1, 1], from the side-to-move's view."""
+def material_pawns_for_turn(board: chess.Board) -> float:
+    """Piece count in pawns, from the side-to-move's view."""
     score = material_score_white(board)
     if board.turn == chess.BLACK:
         score = -score
-    return math.tanh(score / MATERIAL_SCALE)
+    return score
+
+
+def material_value_for_turn(board: chess.Board) -> float:
+    """Smooth material target in [-1, 1], from the side-to-move's view."""
+    return math.tanh(material_pawns_for_turn(board) / MATERIAL_SCALE)
 
 
 class ResidualBlock(nn.Module):
@@ -114,6 +119,7 @@ class SmallTransformer(nn.Module):
         if feedforward < width or layers < 1 or not 0.0 <= dropout < 1.0:
             raise ValueError("Invalid Transformer feedforward, layers, or dropout setting")
         self.config = config
+        self.residual = bool(config.get("residual", False))
         self.piece_embedding = nn.Embedding(13, width)
         self.square_embedding = nn.Embedding(64, width)
         self.aux_projection = nn.Linear(6, width)
@@ -122,14 +128,25 @@ class SmallTransformer(nn.Module):
                                            dropout=dropout, batch_first=True, norm_first=True,
                                            activation="gelu")
         self.encoder = nn.TransformerEncoder(layer, num_layers=layers, enable_nested_tensor=False)
-        self.value = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, 1), nn.Tanh())
+        if self.residual:
+            # The last layer starts at zero, so the note begins as the piece count.
+            self.value = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, 1))
+            nn.init.zeros_(self.value[-1].weight)
+            nn.init.zeros_(self.value[-1].bias)
+        else:
+            self.value = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, 1), nn.Tanh())
         self.register_buffer("squares", torch.arange(64), persistent=False)
 
-    def forward(self, planes=None, tokens=None, aux=None):
+    def forward(self, planes=None, tokens=None, aux=None, material=None):
         x = self.piece_embedding(tokens) + self.square_embedding(self.squares)[None, :, :]
         x = x + self.aux_projection(aux)[:, None, :]
         x = self.encoder(x)
-        return self.value(x.mean(dim=1))
+        raw = self.value(x.mean(dim=1))
+        if not self.residual:
+            return raw
+        if material is None:
+            raise ValueError("a residual model needs the piece count for each position")
+        return torch.tanh(material.reshape(-1, 1) + raw)
 
 
 def create_model(name: str, config: dict | None = None) -> nn.Module:
@@ -152,7 +169,12 @@ def evaluate(model: nn.Module, boards: list[chess.Board], device: torch.device,
     for start in range(0, len(boards), batch_size):
         batch = boards[start:start + batch_size]
         planes, tokens, aux = encode_boards(batch, device)
-        prediction = model(planes, tokens, aux).squeeze(1)
+        material = None
+        if getattr(model, "residual", False):
+            material = torch.tensor(
+                [material_pawns_for_turn(board) / MATERIAL_SCALE for board in batch],
+                dtype=torch.float32, device=device)
+        prediction = model(planes, tokens, aux, material).squeeze(1)
         values.extend(prediction.cpu().tolist())
     return values
 

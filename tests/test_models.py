@@ -9,7 +9,14 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 
-from models import create_model, encode_boards, load_model, material_value_for_turn
+from models import (
+    MATERIAL_SCALE,
+    create_model,
+    encode_boards,
+    load_model,
+    material_pawns_for_turn,
+    material_value_for_turn,
+)
 
 
 class UntrustedPayload:
@@ -50,6 +57,20 @@ class ModelInputTests(unittest.TestCase):
             output = model(planes, tokens, aux)
             self.assertEqual(tuple(output.shape), (2, 1))
         self.assertLess(max(counts) / min(counts), 1.15)
+
+    def test_zero_correction_matches_the_piece_count(self):
+        board = chess.Board()
+        board.remove_piece_at(chess.D8)
+        model = create_model("transformer", {
+            "width": 32, "heads": 4, "feedforward": 128, "layers": 1,
+            "dropout": 0.0, "residual": True,
+        })
+        planes, tokens, aux = encode_boards([board], torch.device("cpu"))
+        material = torch.tensor([material_pawns_for_turn(board) / MATERIAL_SCALE])
+        output = model(planes, tokens, aux, material)
+        self.assertAlmostEqual(float(output), material_value_for_turn(board), places=5)
+        with self.assertRaisesRegex(ValueError, "piece count"):
+            model(planes, tokens, aux)
 
     def test_old_checkpoint_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
