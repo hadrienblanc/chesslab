@@ -1,0 +1,4 @@
+first_agent,second_agent,paired_openings,first_score_pct,first_ci95_low_pct_approx,first_ci95_high_pct_approx,second_score_pct
+Material minimax,CNN,2,50.0,0.0,100.0,50.0
+Material minimax,Transformer,2,37.5,0.0,100.0,62.5
+CNN,Transformer,2,37.5,0.0,100.0,62.5

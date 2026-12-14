@@ -1,0 +1,71 @@
+{
+  "seed": 410,
+  "games_per_pair": 4,
+  "max_plies": 80,
+  "opening_plies": 8,
+  "depth": 2,
+  "device": "cpu",
+  "source_commit_at_run_start": "238cf2b746726f6c30a15520a36cff1f24b76f93",
+  "source_worktree_dirty_at_run_start": false,
+  "opening_positions": [
+    "rn1qkbnr/pp2pppp/2ppb3/8/8/P1N4P/1PPPPPPR/R1BQKBN1 w Qkq - 1 5",
+    "rnbqkb1r/pppp1p1p/6p1/4p3/P5P1/1P6/2PPP1PP/RNBQKBNR w KQkq - 0 5"
+  ],
+  "training_metadata": "run_metadata.json",
+  "training_run": {
+    "seed": 20261214,
+    "games": 100,
+    "max_plies": 64,
+    "epochs": 8,
+    "batch_size": 128,
+    "learning_rate": 0.0007,
+    "transformer_trials": 144,
+    "duration_seconds": 7200,
+    "device": "cpu",
+    "python": "3.13.18",
+    "platform": "Linux-5.15.0-208-generic-x86_64-with-glibc2.39",
+    "torch": "2.15.0+cpu",
+    "numpy": "2.5.5",
+    "python_chess": "1.11.2",
+    "source_commit_at_run_start": "1af8646cafc2e90fa0e6d9e2f148b7fcc4f62b2e",
+    "source_worktree_dirty_at_run_start": false,
+    "target": "tanh(material_pawns_from_side_to_move / 4.0)",
+    "split_games": {
+      "train": 80,
+      "validation": 10,
+      "test": 10
+    },
+    "split_positions": {
+      "train": 4739,
+      "validation": 600,
+      "test": 600
+    },
+    "models": [
+      {
+        "model": "cnn",
+        "config": null,
+        "parameter_count": 74057,
+        "best_epoch": 1,
+        "validation_mae": 0.5554273576933045,
+        "test_mae": 0.6653103810857036,
+        "sweep_trials": 1
+      },
+      {
+        "model": "transformer",
+        "config": {
+          "width": 48,
+          "heads": 4,
+          "feedforward": 128,
+          "layers": 2,
+          "dropout": 0.0
+        },
+        "parameter_count": 48305,
+        "best_epoch": 8,
+        "validation_mae": 0.2707456614252024,
+        "test_mae": 0.27260154923231766,
+        "sweep_trials": 69
+      }
+    ],
+    "elapsed_training_seconds": 7205.0
+  }
+}
