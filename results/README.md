@@ -4,6 +4,7 @@ One iteration, one file: `01-slug.md`, `02-slug.md`, `03-slug.md`.
 
 The same note is at the top of the project [README](../README.md).
 
+- [Who beats whom](matches.md)
 - [07 · Capture extension](07-quiet.md)
 - [06 · Opening book](06-book.md)
 - [05 · Flipped board](05-flip.md)
