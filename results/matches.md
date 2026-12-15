@@ -14,18 +14,32 @@ The line still in place is 01, then 03, then 05, then 06, then 07. Iterations 02
 | 06 Opening book | 05 | 12.0 / 24 | 0.0 | Kept |
 | 07 Capture extension | 06 | 17.5 / 24 | 16.5 | Kept |
 
-A cell is the row's result against the column. Won means more than 12 points. Lost means fewer. Draw is 12-12. A dot means the match was not played.
+Every pair among 01 through 07 has now played those 24 games. Iterations 06 and 07 use the weights from 05. 06 also plays the opening book for the first 16 plies. 07 plays that book and may add one capture when a capture is unfinished.
+
+A cell is the row's result against the column. Won means more than 12 points. Lost means fewer. Draw is 12-12.
 
 | | 01 | 02 | 03 | 04 | 05 | 06 | 07 |
 |---|---|---|---|---|---|---|---|
-| 01 | · | Won | Lost | · | · | · | · |
-| 02 | Lost | · | Lost | · | · | · | · |
-| 03 | Won | Won | · | Won | Lost | · | · |
-| 04 | · | · | Lost | · | · | · | · |
-| 05 | · | · | Won | · | · | Draw | · |
-| 06 | · | · | · | · | Draw | · | Lost |
-| 07 | · | · | · | · | · | Won | · |
+| 01 | · | Won | Lost | Lost | Lost | Lost | Lost |
+| 02 | Lost | · | Lost | Lost | Lost | Lost | Lost |
+| 03 | Won | Won | · | Won | Lost | Lost | Lost |
+| 04 | Won | Won | Lost | · | Draw | Draw | Lost |
+| 05 | Won | Won | Won | Draw | · | Draw | Lost |
+| 06 | Won | Won | Won | Draw | Draw | · | Lost |
+| 07 | Won | Won | Won | Won | Won | Won | · |
 
-07 played 06 only. The matches against 01, 03, and 05 were not played. Along the kept line, each version won or drew against the one just before it.
+Points for the row, out of 24:
 
-For every match above, the 95% score margin still crosses an even score. The points step forward. They do not yet fix the size of each step.
+| | 01 | 02 | 03 | 04 | 05 | 06 | 07 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 01 | · | 16.0 | 9.5 | 8.5 | 9.0 | 9.0 | 7.5 |
+| 02 | 8.0 | · | 9.0 | 6.5 | 6.5 | 6.5 | 6.5 |
+| 03 | 14.5 | 15.0 | · | 15.0 | 10.5 | 10.5 | 8.5 |
+| 04 | 15.5 | 17.5 | 9.0 | · | 12.0 | 12.0 | 7.0 |
+| 05 | 15.0 | 17.5 | 13.5 | 12.0 | · | 12.0 | 6.5 |
+| 06 | 15.0 | 17.5 | 13.5 | 12.0 | 12.0 | · | 6.5 |
+| 07 | 16.5 | 17.5 | 15.5 | 17.0 | 17.5 | 17.5 | · |
+
+07 beats every earlier version. The book step does not: 06 drew 05, and the two versions scored the same points against everyone else. 04 left after losing to 03, and still draws 05 and 06.
+
+For every match, the 95% score margin still crosses an even score. The points put 07 in front. They do not yet fix the size of the gap.

@@ -1,0 +1,214 @@
+{
+  "pairs": [
+    {
+      "a": "01",
+      "b": "07",
+      "points_a": 7.5,
+      "points_b": 16.5,
+      "mean_material_a": -25.22,
+      "mean_material_b": 25.22,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/matrix/duel-01-07"
+    },
+    {
+      "a": "02",
+      "b": "07",
+      "points_a": 6.5,
+      "points_b": 17.5,
+      "mean_material_a": -33.35,
+      "mean_material_b": 33.35,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/matrix/duel-02-07"
+    },
+    {
+      "a": "03",
+      "b": "07",
+      "points_a": 8.5,
+      "points_b": 15.5,
+      "mean_material_a": -18.45,
+      "mean_material_b": 18.45,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/matrix/duel-03-07"
+    },
+    {
+      "a": "04",
+      "b": "07",
+      "points_a": 7.0,
+      "points_b": 17.0,
+      "mean_material_a": -24.81,
+      "mean_material_b": 24.81,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/matrix/duel-04-07"
+    },
+    {
+      "a": "05",
+      "b": "07",
+      "points_a": 6.5,
+      "points_b": 17.5,
+      "mean_material_a": -16.5,
+      "mean_material_b": 16.5,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/matrix/duel-05-07"
+    },
+    {
+      "a": "06",
+      "b": "07",
+      "points_a": 6.5,
+      "points_b": 17.5,
+      "mean_material_a": -16.5,
+      "mean_material_b": 16.5,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/duel-07"
+    },
+    {
+      "a": "01",
+      "b": "02",
+      "points_a": 16.0,
+      "points_b": 8.0,
+      "mean_material_a": 22.17,
+      "mean_material_b": -22.17,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/duel-01-02"
+    },
+    {
+      "a": "01",
+      "b": "03",
+      "points_a": 9.5,
+      "points_b": 14.5,
+      "mean_material_a": -10.47,
+      "mean_material_b": 10.47,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/duel-03-01"
+    },
+    {
+      "a": "01",
+      "b": "04",
+      "points_a": 8.5,
+      "points_b": 15.5,
+      "mean_material_a": -7.39,
+      "mean_material_b": 7.39,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/matrix/duel-01-04"
+    },
+    {
+      "a": "01",
+      "b": "05",
+      "points_a": 9.0,
+      "points_b": 15.0,
+      "mean_material_a": -13.94,
+      "mean_material_b": 13.94,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/matrix/duel-01-05"
+    },
+    {
+      "a": "01",
+      "b": "06",
+      "points_a": 9.0,
+      "points_b": 15.0,
+      "mean_material_a": -13.94,
+      "mean_material_b": 13.94,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/matrix/duel-01-06"
+    },
+    {
+      "a": "02",
+      "b": "03",
+      "points_a": 9.0,
+      "points_b": 15.0,
+      "mean_material_a": -26.11,
+      "mean_material_b": 26.11,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/duel-03-02"
+    },
+    {
+      "a": "02",
+      "b": "04",
+      "points_a": 6.5,
+      "points_b": 17.5,
+      "mean_material_a": -25.76,
+      "mean_material_b": 25.76,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/matrix/duel-02-04"
+    },
+    {
+      "a": "02",
+      "b": "05",
+      "points_a": 6.5,
+      "points_b": 17.5,
+      "mean_material_a": -25.82,
+      "mean_material_b": 25.82,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/matrix/duel-02-05"
+    },
+    {
+      "a": "02",
+      "b": "06",
+      "points_a": 6.5,
+      "points_b": 17.5,
+      "mean_material_a": -25.82,
+      "mean_material_b": 25.82,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/matrix/duel-02-06"
+    },
+    {
+      "a": "03",
+      "b": "04",
+      "points_a": 15.0,
+      "points_b": 9.0,
+      "mean_material_a": 8.96,
+      "mean_material_b": -8.96,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/duel-04"
+    },
+    {
+      "a": "03",
+      "b": "05",
+      "points_a": 10.5,
+      "points_b": 13.5,
+      "mean_material_a": -2.72,
+      "mean_material_b": 2.72,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/duel-05"
+    },
+    {
+      "a": "03",
+      "b": "06",
+      "points_a": 10.5,
+      "points_b": 13.5,
+      "mean_material_a": -2.72,
+      "mean_material_b": 2.72,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/matrix/duel-03-06"
+    },
+    {
+      "a": "04",
+      "b": "05",
+      "points_a": 12.0,
+      "points_b": 12.0,
+      "mean_material_a": -6.07,
+      "mean_material_b": 6.07,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/matrix/duel-04-05"
+    },
+    {
+      "a": "04",
+      "b": "06",
+      "points_a": 12.0,
+      "points_b": 12.0,
+      "mean_material_a": -6.07,
+      "mean_material_b": 6.07,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/matrix/duel-04-06"
+    },
+    {
+      "a": "05",
+      "b": "06",
+      "points_a": 12.0,
+      "points_b": 12.0,
+      "mean_material_a": 0.0,
+      "mean_material_b": 0.0,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/duel-06"
+    }
+  ]
+}
