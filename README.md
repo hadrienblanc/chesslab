@@ -4,7 +4,7 @@
   <img src="assets/readme.jpg" alt="A gorilla looking at a chess knight" width="520">
 </p>
 
-Three ways to score a chess position. Notes are short iterations: [06](results/06-book.md), [05](results/05-flip.md), [04](results/04-played.md), [03](results/03-mix.md), [02](results/02-library.md), [01](results/01-two-hours.md), then 03.
+Three ways to score a chess position. Notes are short iterations: [07](results/07-quiet.md), [06](results/06-book.md), [05](results/05-flip.md), [04](results/04-played.md), [03](results/03-mix.md), [02](results/02-library.md), [01](results/01-two-hours.md), then 03.
 
 ## 03 · Mix
 
@@ -70,6 +70,22 @@ This change is kept.
 | | Points | Mean material, pawns |
 |---|---:|---:|
 | Against 05 | 12.0 / 24 | 0.0 |
+
+Keep a change only if it scores more than 12 points out of 24 against the current champion. At 12-12, keep it only when its mean material is at least 0.
+
+## 07 · Capture extension
+
+## What we did
+
+One change, at play time only. The same weights. After the 2-ply search, if the last move was a capture, the side to move may play one more capture or stand pat. The champion does not get this extension.
+
+## Result
+
+This change is kept.
+
+| | Points | Mean material, pawns |
+|---|---:|---:|
+| Against 06 | 17.5 / 24 | 16.5 |
 
 Keep a change only if it scores more than 12 points out of 24 against the current champion. At 12-12, keep it only when its mean material is at least 0.
 

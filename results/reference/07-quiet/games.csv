@@ -1,0 +1,25 @@
+game,opening,white,black,result,termination,white_material_advantage,final_fen
+1,0,07,06,1/2-1/2,ply_cap_draw,-2.5,1nbk2r1/rp1p4/pNp3P1/q3p2p/4N2P/5PR1/PRPP2BK/2B5 w - - 3 45
+2,0,06,07,1/2-1/2,ply_cap_draw,-14.7,rnb2kr1/1p1pb1p1/2p1p2p/p4p2/3n1P1R/6PP/5K2/5B1R w - - 14 45
+3,1,07,06,1/2-1/2,ply_cap_draw,10.4,1rk4r/1p5q/pR4Np/P2Q4/8/1PP1P1P1/5P1P/1N2K2R w K - 15 45
+4,1,06,07,0-1,checkmate,-11.8,r3k1nr/p6p/2p2pp1/4p3/5Pb1/b4qP1/3PK2P/R3Q2R w kq - 0 25
+5,2,07,06,1-0,checkmate,18.5,8/3B3R/p2Q1k2/q4pp1/8/1PN1P3/P1P3P1/R3K3 b Q - 2 30
+6,2,06,07,0-1,checkmate,-10.5,1rb1k1nr/3p2pp/8/1q6/K5P1/P1Q1P2P/8/R7 w k - 3 34
+7,3,07,06,1/2-1/2,ply_cap_draw,22.0,k5r1/3p4/1Qp3pp/P1P1ppP1/8/5P2/P5BP/2BK1NNR w - - 0 45
+8,3,06,07,1/2-1/2,ply_cap_draw,-4.2,rnb3kB/2pp1p1p/p7/3p4/8/P3PP1P/6P1/R4KNn w - - 2 45
+9,4,07,06,1/2-1/2,ply_cap_draw,28.0,5R2/6B1/3N1P2/3k4/8/1P6/3PP1P1/3RKBN1 w - - 1 45
+10,4,06,07,1-0,checkmate,2.8,3Q4/n4pbB/4p2n/3pk3/3P3P/4P3/2K2Pq1/6NR b - - 0 33
+11,5,07,06,1/2-1/2,ply_cap_draw,6.7,qb4r1/3k2pp/p7/1p3P1P/1P2pP1P/N1R5/P2B2B1/5KNR w - - 8 45
+12,5,06,07,1/2-1/2,fivefold_repetition,2.0,5bnr/2p1pppp/P3k3/8/1P6/P1q4P/4PPP1/3QKBNR w - - 18 39
+13,6,07,06,1-0,checkmate,30.7,8/3p4/7P/p3pB2/k1Q1P3/1R6/2PN1P1P/4K1NR b K - 1 24
+14,6,06,07,1/2-1/2,ply_cap_draw,-18.7,7k/2p2p1p/2n3p1/3b4/6K1/2r2n2/8/8 w - - 0 45
+15,7,07,06,1-0,checkmate,32.7,k7/1RR5/8/2p5/4P3/2P2N2/QP1P1P2/1NB2K2 b - - 0 34
+16,7,06,07,0-1,checkmate,-23.5,2b1k3/3p1pp1/p1p5/Pr3K1P/8/4q3/5n2/8 w - - 1 37
+17,8,07,06,1-0,checkmate,13.2,N1bn1b2/pp1pp3/8/q1p2Qp1/P2k4/3B4/1PPPNPP1/1RB1K2R b K - 4 20
+18,8,06,07,0-1,checkmate,-24.8,2b1k3/p2pp1b1/5p2/6p1/6n1/7r/1rK5/q5Q1 w - - 10 41
+19,9,07,06,1-0,checkmate,32.7,4R2k/5Q2/P5P1/1P6/8/2N5/3PBP1p/5KNR b - - 1 38
+20,9,06,07,1/2-1/2,ply_cap_draw,-30.7,3k1br1/1rp2pp1/p7/1P6/4n1pP/P1n5/K7/3q4 w - - 1 45
+21,10,07,06,1-0,checkmate,20.6,k1Q5/r7/2P1B3/5p2/5P2/2P3P1/PR1P3r/2B1K2R b K - 0 43
+22,10,06,07,1/2-1/2,ply_cap_draw,-12.3,r4bnr/p1pppk2/5p2/5p1p/3Pb3/4B2P/3Q2P1/q3K1NR w - - 2 45
+23,11,07,06,1-0,checkmate,20.2,4Qbr1/5R2/1p3kpp/4p3/6PP/1P1PPP1R/1P6/2B2KN1 b - - 0 25
+24,11,06,07,0-1,checkmate,-16.5,1r2k2r/1b1p1p2/pB2p1p1/2p1P2p/2P2K1P/1n3PPR/RP1b4/2q5 w - - 0 45
