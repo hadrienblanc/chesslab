@@ -1,0 +1,25 @@
+game,opening,white,black,result,termination,white_material_advantage,final_fen
+1,0,05,03,1-0,checkmate,1.0,3r2nb/1Qnkpb2/1pBpq3/5rPp/1P1P1P2/N3B1PN/1R3K2/6R1 b - - 4 41
+2,0,03,05,0-1,checkmate,-5.2,r2k1br1/p1n1pp1p/1pp4n/K4bp1/Q1PP4/q6P/P3N1P1/R3BB1R w - - 0 30
+3,1,05,03,1/2-1/2,ply_cap_draw,3.2,1Q6/6pr/p1k1p3/q2n1p1p/P2p3P/NP3PP1/R2P1K2/2r3NR w - - 25 45
+4,1,03,05,1/2-1/2,ply_cap_draw,13.4,2k3r1/4Q3/2q3p1/P1Np4/3P1B2/R1P4b/1P2N2R/4K3 w - - 1 45
+5,2,05,03,0-1,checkmate,-5.5,Qnb2bnr/3p1kpp/p3p3/1pP2p2/8/1P3N2/P1P1PPPP/2q1KBR1 w - - 0 11
+6,2,03,05,1/2-1/2,ply_cap_draw,-4.0,1n3k2/3r4/p3p3/5p1K/1p1B4/bN6/8/3R4 w - - 0 45
+7,3,05,03,1/2-1/2,ply_cap_draw,10.2,1Q5q/3k2p1/p6n/b3Pp1R/N2r1P1P/BP6/P1R1K3/6N1 w - - 1 45
+8,3,03,05,1/2-1/2,ply_cap_draw,14.0,1r3qr1/3k1p1R/Q3p1p1/R7/3P1PP1/2NKP3/4N3/B4B2 w - - 0 45
+9,4,05,03,1/2-1/2,ply_cap_draw,-2.5,1n4k1/1b3r1q/1Npnp2p/5p1R/8/PRQ1PPb1/8/5K1B w - - 5 45
+10,4,03,05,0-1,checkmate,-8.0,rnb1k2r/1ppp1ppp/4p3/p7/1bP5/3n4/PBQPP1P1/RN1KqBN1 w kq - 6 13
+11,5,05,03,1/2-1/2,ply_cap_draw,37.0,8/k7/2Q5/P6p/7P/PR1P4/3KPPB1/1NB3NR w - - 33 45
+12,5,03,05,1/2-1/2,ply_cap_draw,1.0,1q2nbr1/rbp1p1pp/p2k1p1n/1p1P1P2/1P1P2P1/BQ2P2P/P3K3/RN3BNR w - - 58 45
+13,6,05,03,1/2-1/2,ply_cap_draw,-4.2,1rb5/1p1p2Q1/n1p5/p1k1pP2/4P2P/1q3P1R/6B1/3K4 w - - 16 45
+14,6,03,05,1/2-1/2,ply_cap_draw,1.5,1n4r1/3k1p2/rp1b4/p4P2/P1p5/NP2B2P/4N3/3RKB2 w - - 0 45
+15,7,05,03,1-0,checkmate,9.3,r5n1/1p1Q4/p5pr/P3B2p/2P1BPk1/Pb2K1P1/3P4/1N4R1 b - - 2 30
+16,7,03,05,1/2-1/2,ply_cap_draw,-8.9,2r3r1/2k3p1/1pp2p2/p4B1n/7P/4p3/6PK/3R4 w - - 2 45
+17,8,05,03,1-0,checkmate,19.3,rnb2k2/1p1pQ3/p7/3B2Bp/3N4/P5PP/RPP2P2/4K1R1 b - - 4 28
+18,8,03,05,1/2-1/2,ply_cap_draw,4.4,rn6/pp1k4/5p2/5qp1/2Q5/PPP4P/1B3P2/3K1B1R w - - 33 45
+19,9,05,03,1/2-1/2,ply_cap_draw,13.3,b2q4/3k3N/n1p3Qn/r7/3P3P/P5P1/1B1P1PB1/R2K2NR w - - 21 45
+20,9,03,05,1/2-1/2,fivefold_repetition,-1.0,rn2nb1r/pb2pppp/6k1/3p4/1q4P1/4Q2P/1B1PPP2/RN1K1BNR w - - 16 33
+21,10,05,03,1/2-1/2,ply_cap_draw,-12.2,3r2k1/3q2br/2p1p3/3p1p1p/Pn1P2bP/1P2B1P1/5n2/1R2KBNR w - - 0 45
+22,10,03,05,1/2-1/2,ply_cap_draw,-7.0,3k1b2/2ppp3/r4p2/p7/3P4/P6P/4QB2/5K1q w - - 4 45
+23,11,05,03,1/2-1/2,ply_cap_draw,4.2,2nN2kq/6pr/7p/4Bp1P/bp1P1P2/4P1P1/5Q2/4K1NR w - - 0 45
+24,11,03,05,1-0,checkmate,7.6,1rk3r1/2R2p2/1ppQP3/3p3p/3P2n1/1P2P3/1PqBK1P1/1N3B1R b - - 5 25

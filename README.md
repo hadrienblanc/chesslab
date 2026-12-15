@@ -4,7 +4,7 @@
   <img src="assets/readme.jpg" alt="A gorilla looking at a chess knight" width="520">
 </p>
 
-Three ways to score a chess position. Notes are short iterations: [04](results/04-played.md), [03](results/03-mix.md), [02](results/02-library.md), [01](results/01-two-hours.md), then 03.
+Three ways to score a chess position. Notes are short iterations: [05](results/05-flip.md), [04](results/04-played.md), [03](results/03-mix.md), [02](results/02-library.md), [01](results/01-two-hours.md), then 03.
 
 ## 03 · Mix
 
@@ -38,6 +38,22 @@ This change is rejected.
 | | Points | Mean material, pawns |
 |---|---:|---:|
 | Against 03 | 9.0 / 24 | -8.96 |
+
+Keep a change only if it scores more than 12 points out of 24 against the current champion. At 12-12, keep it only when its mean material is at least 0.
+
+## 05 · Flipped board
+
+## What we did
+
+One change. Each training position was mirrored, colors swapped, and added beside the original. The note stays the same because it is already from the side to move. Validation and test positions were not mirrored into the training set.
+
+## Result
+
+This change is kept.
+
+| | Points | Mean material, pawns |
+|---|---:|---:|
+| Against 03 | 13.5 / 24 | 2.72 |
 
 Keep a change only if it scores more than 12 points out of 24 against the current champion. At 12-12, keep it only when its mean material is at least 0.
 
