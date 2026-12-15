@@ -1,0 +1,9 @@
+{
+  "rule": "Keep a change only if it scores more than 12 points out of 24 against the current champion. At 12-12, keep it only when its mean material is at least 0.",
+  "versus_champion": {
+    "points": 9.0,
+    "games": 24,
+    "mean_material_pawns": -8.96
+  },
+  "kept": false
+}
