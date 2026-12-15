@@ -1,0 +1,25 @@
+game,opening,white,black,result,termination,white_material_advantage,final_fen
+1,0,06,05,1/2-1/2,ply_cap_draw,0.0,4bbr1/3q1p2/1Qp2kp1/5n1p/5B1P/rP3PPR/1R3KB1/6N1 w - - 14 45
+2,0,05,06,1/2-1/2,ply_cap_draw,0.0,4bbr1/3q1p2/1Qp2kp1/5n1p/5B1P/rP3PPR/1R3KB1/6N1 w - - 14 45
+3,1,06,05,0-1,checkmate,0.0,8/p2kn3/p4p2/3p1r2/3P2QP/5PR1/RP2q3/1Nr3K1 w - - 2 29
+4,1,05,06,0-1,checkmate,0.0,8/p2kn3/p4p2/3p1r2/3P2QP/5PR1/RP2q3/1Nr3K1 w - - 2 29
+5,2,06,05,1/2-1/2,ply_cap_draw,-7.5,rn1k2r1/3p2bp/p7/1pQ4P/4p3/P1N2P1R/RKP5/3q1n2 w - - 6 45
+6,2,05,06,1/2-1/2,ply_cap_draw,-7.5,rn1k2r1/3p2bp/p7/1pQ4P/4p3/P1N2P1R/RKP5/3q1n2 w - - 6 45
+7,3,06,05,1/2-1/2,ply_cap_draw,9.7,b2Qrk2/5p2/pNp1p2r/5P1p/1P1P4/4KPR1/qBP3B1/1R4N1 w - - 17 45
+8,3,05,06,1/2-1/2,ply_cap_draw,9.7,b2Qrk2/5p2/pNp1p2r/5P1p/1P1P4/4KPR1/qBP3B1/1R4N1 w - - 17 45
+9,4,06,05,0-1,checkmate,-8.0,rnb1k2r/1ppp1ppp/4p3/p7/1bP5/P2n4/2QPP1P1/RNBKqBN1 w kq - 6 13
+10,4,05,06,0-1,checkmate,-8.0,rnb1k2r/1ppp1ppp/4p3/p7/1bP5/P2n4/2QPP1P1/RNBKqBN1 w kq - 6 13
+11,5,06,05,1/2-1/2,ply_cap_draw,21.7,3k4/R5B1/4r3/2Q1p2p/7P/N2P2P1/Pr2P3/R3K1N1 w - - 21 45
+12,5,05,06,1/2-1/2,ply_cap_draw,21.7,3k4/R5B1/4r3/2Q1p2p/7P/N2P2P1/Pr2P3/R3K1N1 w - - 21 45
+13,6,06,05,1/2-1/2,ply_cap_draw,-2.0,2rk4/p2n4/3Q3P/8/7P/2N5/3P1P2/2q1K3 w - - 0 45
+14,6,05,06,1/2-1/2,ply_cap_draw,-2.0,2rk4/p2n4/3Q3P/8/7P/2N5/3P1P2/2q1K3 w - - 0 45
+15,7,06,05,1/2-1/2,ply_cap_draw,7.0,8/4n3/q2k4/2p5/5P2/4P3/3PR3/4NKQ1 w - - 2 45
+16,7,05,06,1/2-1/2,ply_cap_draw,7.0,8/4n3/q2k4/2p5/5P2/4P3/3PR3/4NKQ1 w - - 2 45
+17,8,06,05,1/2-1/2,ply_cap_draw,11.2,rn2k3/p7/b2p4/q3p3/2p1P1Q1/P4PPP/2PPN1B1/R3KNR1 w Q - 14 45
+18,8,05,06,1/2-1/2,ply_cap_draw,11.2,rn2k3/p7/b2p4/q3p3/2p1P1Q1/P4PPP/2PPN1B1/R3KNR1 w Q - 14 45
+19,9,06,05,1/2-1/2,ply_cap_draw,10.7,1Q4r1/3k3p/4q1pB/1P6/8/P2B3P/8/RN3KNb w - - 1 45
+20,9,05,06,1/2-1/2,ply_cap_draw,10.7,1Q4r1/3k3p/4q1pB/1P6/8/P2B3P/8/RN3KNb w - - 1 45
+21,10,06,05,1/2-1/2,fivefold_repetition,4.1,Qn4r1/3p1k2/4pppn/p6p/3qPPbP/P7/5KP1/1RB2BNR w - - 19 29
+22,10,05,06,1/2-1/2,fivefold_repetition,4.1,Qn4r1/3p1k2/4pppn/p6p/3qPPbP/P7/5KP1/1RB2BNR w - - 19 29
+23,11,06,05,1/2-1/2,ply_cap_draw,-2.8,6Q1/8/1r2p2p/4Pk2/3P4/7p/4NK2/1q6 w - - 1 45
+24,11,05,06,1/2-1/2,ply_cap_draw,-2.8,6Q1/8/1r2p2p/4Pk2/3P4/7p/4NK2/1q6 w - - 1 45
