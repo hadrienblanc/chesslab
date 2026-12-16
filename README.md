@@ -4,13 +4,13 @@
   <img src="assets/readme.jpg" alt="A gorilla looking at a chess knight" width="520">
 </p>
 
-Three ways to score a chess position. Notes are short iterations: [who beats whom](results/matches.md), [07](results/07-quiet.md), [06](results/06-book.md), [05](results/05-flip.md), [04](results/04-played.md), [03](results/03-mix.md), [02](results/02-library.md), [01](results/01-two-hours.md), then 03.
+Three ways to score a chess position. Notes are short iterations: [who beats whom](results/matches.md), [08](results/08-donna.md), [07](results/07-quiet.md), [06](results/06-book.md), [05](results/05-flip.md), [04](results/04-played.md), [03](results/03-mix.md), [02](results/02-library.md), [01](results/01-two-hours.md), then 03.
 
 ## Who beats whom
 
 Each newer try played 24 games against the version already in place. Same openings, colors swapped, a 2-ply search. A try stays only above 12 points. At 12-12, it stays only when its mean material is at least 0.
 
-The line still in place is 01, then 03, then 05, then 06, then 07. Iterations 02 and 04 lost and left.
+The line still in place is 01, then 03, then 05, then 06, then 07, then 08. Iterations 02 and 04 lost and left.
 
 | Newer | Against | Points | Mean material, pawns | Result |
 |---|---|---:|---:|---|
@@ -21,6 +21,7 @@ The line still in place is 01, then 03, then 05, then 06, then 07. Iterations 02
 | 05 Flipped board | 03 | 13.5 / 24 | 2.72 | Kept |
 | 06 Opening book | 05 | 12.0 / 24 | 0.0 | Kept |
 | 07 Capture extension | 06 | 17.5 / 24 | 16.5 | Kept |
+| 08 Donna book | 07 | 12.0 / 24 | 0.95 | Kept |
 
 A cell is the row's result against the column. Won means more than 12 points. Lost means fewer. Draw is 12-12. A dot means the match was not played.
 
@@ -120,6 +121,22 @@ This change is kept.
 | | Points | Mean material, pawns |
 |---|---:|---:|
 | Against 06 | 17.5 / 24 | 16.5 |
+
+Keep a change only if it scores more than 12 points out of 24 against the current champion. At 12-12, keep it only when its mean material is at least 0.
+
+## 08 · Donna book
+
+## What we did
+
+One change, at play time only. The same weights. Three Donna books are used together: master games from 2001 to 2013, the Komodo book, and the Rodent book. Every listed move is playable. One listed move is played as it is. When several are listed, the 2-ply search picks among them and does not prefer the most played one. Version 07 still plays the named lines.
+
+## Result
+
+This change is kept.
+
+| | Points | Mean material, pawns |
+|---|---:|---:|
+| Against 07 | 12.0 / 24 | 0.95 |
 
 Keep a change only if it scores more than 12 points out of 24 against the current champion. At 12-12, keep it only when its mean material is at least 0.
 

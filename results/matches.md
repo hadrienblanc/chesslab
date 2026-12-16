@@ -2,7 +2,7 @@
 
 Each newer try played 24 games against the version already in place. Same openings, colors swapped, a 2-ply search. A try stays only above 12 points. At 12-12, it stays only when its mean material is at least 0.
 
-The line still in place is 01, then 03, then 05, then 06, then 07. Iterations 02 and 04 lost and left.
+The line still in place is 01, then 03, then 05, then 06, then 07, then 08. Iterations 02 and 04 lost and left.
 
 | Newer | Against | Points | Mean material, pawns | Result |
 |---|---|---:|---:|---|
@@ -13,6 +13,7 @@ The line still in place is 01, then 03, then 05, then 06, then 07. Iterations 02
 | 05 Flipped board | 03 | 13.5 / 24 | 2.72 | Kept |
 | 06 Opening book | 05 | 12.0 / 24 | 0.0 | Kept |
 | 07 Capture extension | 06 | 17.5 / 24 | 16.5 | Kept |
+| 08 Donna book | 07 | 12.0 / 24 | 0.95 | Kept |
 
 Every pair among 01 through 07 has now played those 24 games. Iterations 06 and 07 use the weights from 05. 06 also plays the opening book for the first 16 plies. 07 plays that book and may add one capture when a capture is unfinished.
 

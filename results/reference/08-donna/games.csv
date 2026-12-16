@@ -1,0 +1,25 @@
+game,opening,white,black,result,termination,white_material_advantage,final_fen
+1,0,08,07,0-1,checkmate,-15.2,1B5r/pp5p/6k1/n2P1b2/8/8/P4PPP/3q2K1 w - - 0 32
+2,0,07,08,1/2-1/2,ply_cap_draw,3.0,5k2/8/8/8/P3n3/4N1P1/5K1P/8 w - - 3 45
+3,1,08,07,1/2-1/2,ply_cap_draw,-9.2,1r3kr1/1b1p1pp1/pp6/1n2P2p/2R2P2/5KP1/PB5P/8 w - - 2 45
+4,1,07,08,1/2-1/2,ply_cap_draw,22.6,8/3B1k2/1P3ppp/4p3/P6P/3Q2P1/4PP2/B2K2R1 w - - 1 45
+5,2,08,07,1/2-1/2,ply_cap_draw,-16.4,4k3/8/2n5/2P2Kp1/r1n2p2/2P5/6r1/8 w - - 2 45
+6,2,07,08,1/2-1/2,ply_cap_draw,-6.7,r3k2r/ppbb1n2/2np4/1B2p2Q/4P2P/2PP2P1/qP3P2/2R1R2K w kq - 1 45
+7,3,08,07,1/2-1/2,ply_cap_draw,-4.0,7r/pk3p2/6p1/b6p/4PP1P/P7/1PR3K1/2B1r3 w - - 1 45
+8,3,07,08,1/2-1/2,ply_cap_draw,-5.7,1n6/4krp1/p3n1Qp/8/2p5/b1P3P1/4rP1P/5RK1 w - - 2 45
+9,4,08,07,1/2-1/2,ply_cap_draw,3.1,1r6/p2k3p/1p1n4/5pB1/8/8/PP1Q1K1P/8 w - - 4 45
+10,4,07,08,1/2-1/2,ply_cap_draw,-5.1,5r2/1r2kp1p/3npN2/p1Q3P1/2P5/P5P1/3R2b1/4KN1q w - - 0 45
+11,5,08,07,1/2-1/2,ply_cap_draw,2.8,6nk/R3b3/7p/n6P/r4P2/5N2/8/1B1R3K w - - 19 45
+12,5,07,08,1/2-1/2,ply_cap_draw,-8.3,5b1r/4p1pk/6b1/4p3/4q2P/5QP1/P2B3K/8 w - - 0 45
+13,6,08,07,1/2-1/2,ply_cap_draw,5.4,4r3/1k6/1nn5/2Qp4/P3p1B1/4P1N1/5P1P/1qB1K2R w K - 1 45
+14,6,07,08,1/2-1/2,ply_cap_draw,-3.0,7r/p3k2p/5p1p/4pQ2/r3P3/5P1K/5P2/8 w - - 14 45
+15,7,08,07,1/2-1/2,ply_cap_draw,3.9,8/8/3b1Rpp/2kp2N1/p4P1P/3K4/5P2/8 w - - 0 45
+16,7,07,08,1/2-1/2,ply_cap_draw,-13.7,r3k2r/5pb1/6pn/2p1p2p/p1P1P2P/q2N4/p2P4/1BB1K2R w Kkq - 0 45
+17,8,08,07,1/2-1/2,ply_cap_draw,17.1,4k2B/4n1Q1/6p1/5p2/1P6/3RP1P1/5P1P/6K1 w - - 3 45
+18,8,07,08,1/2-1/2,ply_cap_draw,5.1,8/2p3k1/pn3rp1/1p6/3P3p/1P1B3P/P4P2/R2R2K1 w - - 1 45
+19,9,08,07,1/2-1/2,ply_cap_draw,-5.4,r1b1k2r/1pQ2ppp/4p2n/1p6/8/b1N1P2q/PR1P1P2/3NKR2 w kq - 0 45
+20,9,07,08,1/2-1/2,ply_cap_draw,-8.6,2b1k2r/1pb2pp1/2n1p3/p6p/P6P/1N4P1/5P2/4K2R w Kk - 25 45
+21,10,08,07,1/2-1/2,ply_cap_draw,-4.2,8/6p1/p3q1kp/P6n/4p2P/r5PR/4Q2K/8 w - - 1 45
+22,10,07,08,1/2-1/2,ply_cap_draw,-6.9,k3r3/p3b1p1/5p1p/1p1p1P2/6P1/1NP4P/Pq6/RN3K2 w - - 16 45
+23,11,08,07,1-0,checkmate,10.2,4r1k1/1b3RQp/4p3/1P2N1P1/1P1Pp3/4P3/r4P2/B4K2 b - - 1 31
+24,11,07,08,1/2-1/2,ply_cap_draw,-7.3,2b5/1p1pk1p1/8/2P1p2p/7P/2P2PPR/1q2K3/8 w - - 0 45
