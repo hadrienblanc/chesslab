@@ -14,4 +14,4 @@ A position from the games is an opening when 24 or more pieces remain, an endgam
 
 The lesson on each position is Stockfish 19's score at depth 10, squashed with `tanh(centipawns / 400)` from the side to move. Stockfish 19 is the official build `sf_19` for Linux x86-64. It is GPL-3.0 and is not stored in git.
 
-The Donna opening book `openings/gm2001.bin` is a Polyglot book of games from 2001 to 2013 by players rated 2530 or more, made by Oliver Deville. It is the master-game file from the [Donna opening books](https://github.com/michaeldv/donna_opening_books). The file is free to use. It is not a solved opening.
+The Donna opening books are three Polyglot files from the [Donna opening books](https://github.com/michaeldv/donna_opening_books). `gm2001.bin` is games from 2001 to 2013 by players rated 2530 or more, made by Oliver Deville. `komodo.bin` is Salvo Spitaleri's Komodo book. `rodent.bin` is Pawel Koziol's Rodent book. They are free to use. They are not a solved opening. Every move they list for a position is playable.

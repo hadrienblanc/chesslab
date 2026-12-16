@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 
 from opening_book import line_openings
 from tournament import (
-    Agent, book_move, choose_move, play, random_opening, score_interval, terminal_value,
+    Agent, book_move, book_moves, choose_move, play, random_opening, score_interval, terminal_value,
 )
 
 
@@ -45,6 +45,18 @@ class TournamentTests(unittest.TestCase):
 
         self.assertEqual(book_move(board, Book(), 16), move)
         self.assertIsNone(book_move(board, Book(), 0))
+
+    def test_every_listed_book_move_stays_available(self):
+        board = chess.Board()
+        moves = [chess.Move.from_uci(uci) for uci in ("e2e4", "d2d4", "c2c4")]
+
+        class Book:
+            def find_all(self, position):
+                return [type("Entry", (), {"move": move})() for move in moves]
+
+        self.assertEqual(set(book_moves(board, Book(), 16)), set(moves))
+        chosen, _, _ = choose_move(board, Agent("pieces"), 1, only=moves[:1])
+        self.assertEqual(chosen, moves[0])
 
     def test_line_openings_follow_named_lines(self):
         text = "eco\tname\tpgn\nC20\tOne\t1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6\nC20\tTwo\t1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7\n"

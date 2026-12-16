@@ -85,3 +85,27 @@ def line_openings(paths, seed: int, count: int, plies: int, keep=None) -> list[c
     if len(chosen) < count:
         raise ValueError(f"need {count} openings of {plies} plies, found {len(chosen)}")
     return chosen
+
+
+class PolyglotBooks:
+    """Several Polyglot books, read as one. Every listed move is a candidate."""
+
+    def __init__(self, readers):
+        self.readers = list(readers)
+
+    def __len__(self) -> int:
+        return sum(len(reader) for reader in self.readers)
+
+    def find_all(self, board: chess.Board):
+        seen = set()
+        for reader in self.readers:
+            for entry in reader.find_all(board):
+                if entry.move in seen:
+                    continue
+                seen.add(entry.move)
+                yield entry
+
+    def find(self, board: chess.Board):
+        for entry in self.find_all(board):
+            return entry
+        raise IndexError

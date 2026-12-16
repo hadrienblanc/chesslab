@@ -16,7 +16,7 @@ import torch
 import chess.polyglot
 
 from models import load_model
-from opening_book import line_openings, load_opening_book
+from opening_book import PolyglotBooks, line_openings, load_opening_book
 from tournament import Agent, play, random_opening, score_interval
 
 
@@ -50,8 +50,8 @@ def main():
                         help="TSV opening lines. Used only with --book-for.")
     parser.add_argument("--book-for", action="append", default=[],
                         help="Iteration name that plays the named opening lines.")
-    parser.add_argument("--polyglot", type=Path, default=None,
-                        help="Polyglot .bin book. Used only with --polyglot-for.")
+    parser.add_argument("--polyglot", type=Path, nargs="+", default=None,
+                        help="Polyglot .bin books. Every listed move is playable.")
     parser.add_argument("--polyglot-for", action="append", default=[],
                         help="Iteration name that plays the Polyglot book.")
     parser.add_argument("--opening-book", type=Path, nargs="+", default=None,
@@ -78,10 +78,11 @@ def main():
     if set(args.polyglot_for) & set(args.book_for):
         parser.error("one iteration cannot play two books")
     reader = None
-    if args.polyglot is not None:
-        reader = chess.polyglot.open_reader(args.polyglot)
-        if len(reader) == 0:
+    if args.polyglot:
+        readers = [chess.polyglot.open_reader(path) for path in args.polyglot]
+        if any(len(item) == 0 for item in readers):
             parser.error("--polyglot book is empty")
+        reader = PolyglotBooks(readers)
         for name in args.polyglot_for:
             args.book_for[name] = reader
 

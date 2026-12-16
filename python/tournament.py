@@ -87,9 +87,16 @@ def material_difference(board: chess.Board) -> float:
                for piece in board.piece_map().values())
 
 
-def choose_move(board: chess.Board, agent: Agent, depth: int, quiet_plies: int = 0):
-    """Exhaustive 1- or 2-ply minimax with batched leaf inference."""
+def choose_move(board: chess.Board, agent: Agent, depth: int, quiet_plies: int = 0, only=None):
+    """Exhaustive 1- or 2-ply minimax with batched leaf inference.
+
+    only limits the root to those moves. Book moves use it when several
+    are listed: each of them is allowed, and the search picks among them.
+    """
     root_moves = sorted(board.legal_moves, key=lambda move: move.uci())
+    if only:
+        allowed = set(only)
+        root_moves = [move for move in root_moves if move in allowed]
     if not root_moves:
         raise ValueError("choose_move called for a terminal position")
     started = time.perf_counter()
@@ -165,30 +172,44 @@ def choose_move(board: chess.Board, agent: Agent, depth: int, quiet_plies: int =
     return root_moves[best_index], nodes, time.perf_counter() - started
 
 
-def book_move(board: chess.Board, book, max_plies: int):
-    """Return the book move, or nothing when the line is unknown.
+def book_moves(board: chess.Board, book, max_plies: int) -> list:
+    """Moves the book allows here. Every listed move counts, not only the favorite.
 
-    A dict is the named-line book. An object with find() is a Polyglot book:
-    the move with the highest weight, ties broken by file order.
+    A dict is one named line. A Polyglot book, or several read together,
+    contributes each of its moves for this position.
     """
     if not book or len(board.move_stack) >= max_plies:
-        return None
+        return []
+    if hasattr(book, "find_all"):
+        moves = []
+        seen = set()
+        for entry in book.find_all(board):
+            move = entry.move
+            if move in seen or move not in board.legal_moves:
+                continue
+            seen.add(move)
+            moves.append(move)
+        return moves
     if hasattr(book, "find"):
         try:
             move = book.find(board).move
         except IndexError:
-            return None
-    else:
-        uci = book.get(" ".join(board.fen().split()[:4]))
-        if not uci:
-            return None
-        try:
-            move = chess.Move.from_uci(uci)
-        except ValueError:
-            return None
-    if move not in board.legal_moves:
-        return None
-    return move
+            return []
+        return [move] if move in board.legal_moves else []
+    uci = book.get(" ".join(board.fen().split()[:4]))
+    if not uci:
+        return []
+    try:
+        move = chess.Move.from_uci(uci)
+    except ValueError:
+        return []
+    return [move] if move in board.legal_moves else []
+
+
+def book_move(board: chess.Board, book, max_plies: int):
+    """Return one book move, or nothing when the line is unknown."""
+    moves = book_moves(board, book, max_plies)
+    return moves[0] if moves else None
 
 
 def play(white: Agent, black: Agent, opening: chess.Board, args):
@@ -203,12 +224,15 @@ def play(white: Agent, black: Agent, opening: chess.Board, args):
         if board.is_game_over(claim_draw=False):
             break
         agent = white if board.turn == chess.WHITE else black
-        move = book_move(board, getattr(args, "book_for", {}).get(agent.name),
-                         getattr(args, "book_plies", 16))
-        if move is None:
+        moves = book_moves(board, getattr(args, "book_for", {}).get(agent.name),
+                           getattr(args, "book_plies", 16))
+        if len(moves) == 1:
+            move = moves[0]
+        else:
             move, nodes, seconds = choose_move(
                 board, agent, args.depth,
-                quiet_plies=getattr(args, "quiet_plies_for", {}).get(agent.name, 0))
+                quiet_plies=getattr(args, "quiet_plies_for", {}).get(agent.name, 0),
+                only=moves or None)
             player_stats[agent.name]["nodes"] += nodes
             player_stats[agent.name]["seconds"] += seconds
         board.push(move)
