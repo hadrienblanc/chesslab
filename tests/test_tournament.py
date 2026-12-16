@@ -7,6 +7,7 @@ import chess
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 
+from opening_book import line_openings
 from tournament import (
     Agent, book_move, choose_move, play, random_opening, score_interval, terminal_value,
 )
@@ -31,6 +32,29 @@ class TournamentTests(unittest.TestCase):
         self.assertIsNone(book_move(board, {"8/8/8/8/8/8/8/8 w - -": "e2e4"}, 16))
         board.push_uci("e2e4")
         self.assertIsNone(book_move(board, book, 1))
+
+    def test_polyglot_book_uses_the_highest_weight_move(self):
+        board = chess.Board()
+        move = chess.Move.from_uci("d2d4")
+
+        class Book:
+            def find(self, position):
+                if position.fen() != board.fen():
+                    raise IndexError
+                return type("Entry", (), {"move": move})()
+
+        self.assertEqual(book_move(board, Book(), 16), move)
+        self.assertIsNone(book_move(board, Book(), 0))
+
+    def test_line_openings_follow_named_lines(self):
+        text = "eco\tname\tpgn\nC20\tOne\t1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6\nC20\tTwo\t1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7\n"
+        path = Path("/tmp/chesslab-openings-test.tsv")
+        path.write_text(text, encoding="utf-8")
+        first = line_openings([path], 7, 2, 6)
+        second = line_openings([path], 7, 2, 6)
+        self.assertEqual([board.fen() for board in first], [board.fen() for board in second])
+        self.assertEqual(len(first[0].move_stack), 6)
+        self.assertNotEqual(first[0].fen(), first[1].fen())
 
     def test_quiet_search_still_returns_a_legal_move(self):
         board = chess.Board()

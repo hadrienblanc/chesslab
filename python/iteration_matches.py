@@ -13,8 +13,10 @@ from pathlib import Path
 import chess.pgn
 import torch
 
+import chess.polyglot
+
 from models import load_model
-from opening_book import load_opening_book
+from opening_book import line_openings, load_opening_book
 from tournament import Agent, play, random_opening, score_interval
 
 
@@ -47,7 +49,13 @@ def main():
     parser.add_argument("--book", type=Path, nargs="+", default=None,
                         help="TSV opening lines. Used only with --book-for.")
     parser.add_argument("--book-for", action="append", default=[],
-                        help="Iteration name that plays the opening book.")
+                        help="Iteration name that plays the named opening lines.")
+    parser.add_argument("--polyglot", type=Path, default=None,
+                        help="Polyglot .bin book. Used only with --polyglot-for.")
+    parser.add_argument("--polyglot-for", action="append", default=[],
+                        help="Iteration name that plays the Polyglot book.")
+    parser.add_argument("--opening-book", type=Path, nargs="+", default=None,
+                        help="Named lines used as the shared starts, instead of random moves.")
     parser.add_argument("--book-plies", type=int, default=16)
     args = parser.parse_args()
     if args.games < 2 or args.games % 2:
@@ -65,6 +73,17 @@ def main():
     args.book_for = {name: book for name in args.book_for}
     if args.book_for and not book:
         parser.error("--book-for needs a non-empty --book")
+    if args.polyglot_for and args.polyglot is None:
+        parser.error("--polyglot-for needs --polyglot")
+    if set(args.polyglot_for) & set(args.book_for):
+        parser.error("one iteration cannot play two books")
+    reader = None
+    if args.polyglot is not None:
+        reader = chess.polyglot.open_reader(args.polyglot)
+        if len(reader) == 0:
+            parser.error("--polyglot book is empty")
+        for name in args.polyglot_for:
+            args.book_for[name] = reader
 
     torch.set_num_threads(min(4, torch.get_num_threads()))
     device = torch.device("cpu")
@@ -90,8 +109,23 @@ def main():
             "white_material_advantage", "final_fen",
         ])
         writer.writeheader()
+        if args.opening_book:
+            def in_polyglot(board, reader=reader):
+                if reader is None:
+                    return True
+                try:
+                    reader.find(board)
+                    return True
+                except IndexError:
+                    return False
+            prepared = line_openings(
+                args.opening_book, args.seed, openings, args.opening_plies,
+                keep=in_polyglot if reader is not None else None)
+        else:
+            prepared = None
         for opening_index in range(openings):
-            opening = random_opening(args.seed + opening_index, args.opening_plies)
+            opening = (prepared[opening_index] if prepared is not None
+                       else random_opening(args.seed + opening_index, args.opening_plies))
             for swap in (False, True):
                 white_name, black_name = (
                     (args.name_a, args.name_b) if not swap else (args.name_b, args.name_a)

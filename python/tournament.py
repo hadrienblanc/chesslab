@@ -165,17 +165,27 @@ def choose_move(board: chess.Board, agent: Agent, depth: int, quiet_plies: int =
     return root_moves[best_index], nodes, time.perf_counter() - started
 
 
-def book_move(board: chess.Board, book: dict | None, max_plies: int):
-    """Return the named-opening move, or nothing when the line is unknown."""
+def book_move(board: chess.Board, book, max_plies: int):
+    """Return the book move, or nothing when the line is unknown.
+
+    A dict is the named-line book. An object with find() is a Polyglot book:
+    the move with the highest weight, ties broken by file order.
+    """
     if not book or len(board.move_stack) >= max_plies:
         return None
-    uci = book.get(" ".join(board.fen().split()[:4]))
-    if not uci:
-        return None
-    try:
-        move = chess.Move.from_uci(uci)
-    except ValueError:
-        return None
+    if hasattr(book, "find"):
+        try:
+            move = book.find(board).move
+        except IndexError:
+            return None
+    else:
+        uci = book.get(" ".join(board.fen().split()[:4]))
+        if not uci:
+            return None
+        try:
+            move = chess.Move.from_uci(uci)
+        except ValueError:
+            return None
     if move not in board.legal_moves:
         return None
     return move

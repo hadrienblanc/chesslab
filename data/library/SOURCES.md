@@ -13,3 +13,5 @@ Three public sources, one file of positions. The raw downloads stay out of git.
 A position from the games is an opening when 24 or more pieces remain, an endgame when 12 or fewer remain, and a middlegame in between. The suite files keep the phase they were built for.
 
 The lesson on each position is Stockfish 19's score at depth 10, squashed with `tanh(centipawns / 400)` from the side to move. Stockfish 19 is the official build `sf_19` for Linux x86-64. It is GPL-3.0 and is not stored in git.
+
+The Donna opening book `openings/gm2001.bin` is a Polyglot book of games from 2001 to 2013 by players rated 2530 or more, made by Oliver Deville. It is the master-game file from the [Donna opening books](https://github.com/michaeldv/donna_opening_books). The file is free to use. It is not a solved opening.
