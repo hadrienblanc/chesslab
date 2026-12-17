@@ -13,14 +13,15 @@ import torch
 from label_positions import cp_to_target
 from library_build import phase_name, split_for
 from models import load_model
-from tournament import Agent, choose_move, random_opening
+from tournament import Agent, choose_move, official_outcome, random_opening
 
 
 def play_match(agent: Agent, engine: chess.engine.SimpleEngine, opening: chess.Board,
                our_color: chess.Color, depth: int, max_plies: int) -> chess.Board:
+    # max_plies is kept so older commands still run. It no longer ends a game.
+    del max_plies
     board = opening.copy(stack=True)
-    played = 0
-    while played < max_plies and not board.is_game_over(claim_draw=False):
+    while official_outcome(board) is None:
         if board.turn == our_color:
             move, _nodes, _seconds = choose_move(board, agent, depth)
         else:
@@ -29,7 +30,6 @@ def play_match(agent: Agent, engine: chess.engine.SimpleEngine, opening: chess.B
                 break
             move = played_move.move
         board.push(move)
-        played += 1
     return board
 
 
@@ -67,7 +67,8 @@ def main():
                 engine.configure({"Skill Level": 3})
                 board = play_match(agent, engine, opening, our_color, args.depth, args.max_plies)
                 engine.configure({"Skill Level": 20})
-                outcome = board.result(claim_draw=False) if board.is_game_over(claim_draw=False) else "1/2-1/2"
+                ended = official_outcome(board)
+                outcome = ended.result() if ended is not None else "*"
                 game = export_game(board, {
                     "Event": "ChessLab training match",
                     "White": "Transformer" if our_color == chess.WHITE else "Stockfish 19 skill 3",

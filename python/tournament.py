@@ -74,8 +74,43 @@ class Agent:
         return self.value_white_many([board])[0]
 
 
+def has_mate_in_one(board: chess.Board) -> bool:
+    for move in board.legal_moves:
+        board.push(move)
+        mate = board.is_checkmate()
+        board.pop()
+        if mate:
+            return True
+    return False
+
+
+def official_outcome(board: chess.Board) -> chess.Outcome | None:
+    """How the rules end this position.
+
+    Checkmate, stalemate, and insufficient material end the game at once.
+    Since 2014 the arbiter also stops a game at 75 moves without a capture
+    or a pawn move, and when the same position has appeared five times.
+    A player may claim a draw earlier: at 50 such moves, or on a threefold
+    repetition. Both sides take that claim. A mate in one is played instead.
+    """
+    outcome = board.outcome(claim_draw=False)
+    if outcome is not None:
+        return outcome
+    if not (board.is_fifty_moves() or board.is_repetition(3)):
+        return None
+    if has_mate_in_one(board):
+        return None
+    if board.is_fifty_moves():
+        return chess.Outcome(chess.Termination.FIFTY_MOVES, None)
+    return chess.Outcome(chess.Termination.THREEFOLD_REPETITION, None)
+
+
 def terminal_value(board: chess.Board) -> float | None:
     outcome = board.outcome(claim_draw=False)
+    if outcome is None and (board.is_fifty_moves() or board.is_repetition(3)):
+        if has_mate_in_one(board):
+            return 1.0 if board.turn == chess.WHITE else -1.0
+        return 0.0
     if outcome is None:
         return None
     result = outcome.result()
@@ -220,8 +255,14 @@ def play(white: Agent, black: Agent, opening: chess.Board, args):
         white.name: {"nodes": 0, "seconds": 0.0},
         black.name: {"nodes": 0, "seconds": 0.0},
     }
-    for _ in range(args.max_plies):
-        if board.is_game_over(claim_draw=False):
+    limit = getattr(args, "max_plies", None)
+    played = 0
+    while True:
+        outcome = official_outcome(board)
+        if outcome is not None:
+            break
+        if limit is not None and played >= limit:
+            outcome = None
             break
         agent = white if board.turn == chess.WHITE else black
         moves = book_moves(board, getattr(args, "book_for", {}).get(agent.name),
@@ -236,12 +277,12 @@ def play(white: Agent, black: Agent, opening: chess.Board, args):
             player_stats[agent.name]["nodes"] += nodes
             player_stats[agent.name]["seconds"] += seconds
         board.push(move)
+        played += 1
 
-    outcome = board.outcome(claim_draw=False)
     claimable_draw = board.can_claim_draw()
     if outcome is None:
-        result = "1/2-1/2"
-        termination = "ply_cap_draw"
+        result = "*"
+        termination = "unfinished"
     else:
         result = outcome.result()
         termination = outcome.termination.name.lower()
@@ -279,7 +320,8 @@ def main():
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--games-per-pair", type=int, default=10,
                         help="Even number; every randomized opening is played with colors swapped.")
-    parser.add_argument("--max-plies", type=int, default=80)
+    parser.add_argument("--max-plies", type=int, default=None,
+                        help="Optional stop for a test. A stopped game is unfinished, not a draw.")
     parser.add_argument("--opening-plies", type=int, default=8)
     parser.add_argument("--depth", type=int, choices=(1, 2), default=2,
                         help="Complete, exhaustive search depth in plies, shared by every agent.")
@@ -289,8 +331,8 @@ def main():
     args = parser.parse_args()
     if args.games_per_pair < 2 or args.games_per_pair % 2:
         parser.error("--games-per-pair must be an even number of at least 2")
-    if args.max_plies < 1 or args.opening_plies < 0:
-        parser.error("--max-plies must be positive and --opening-plies non-negative")
+    if (args.max_plies is not None and args.max_plies < 1) or args.opening_plies < 0:
+        parser.error("--max-plies must be positive when set, and --opening-plies non-negative")
     if not args.run_dir.is_dir():
         parser.error(f"run directory does not exist: {args.run_dir}")
     if args.training_metadata and not args.training_metadata.is_file():
@@ -339,6 +381,8 @@ def main():
                 board, result, termination, advantage, adjudicated, stats, claimable_draw = play(
                     agents[white_name], agents[black_name], opening, args)
                 game_no += 1
+                if result not in ("1-0", "0-1", "1/2-1/2"):
+                    raise RuntimeError(f"game {game_no} ended without an official result ({termination})")
                 white_score = 1.0 if result == "1-0" else (0.5 if result == "1/2-1/2" else 0.0)
                 first_score = white_score if white_name == first else 1.0 - white_score
                 paired_scores[first].append(first_score)
@@ -437,8 +481,10 @@ def main():
         "# ChessLab mini-tournament", "",
         f"Complete minimax search to depth {args.depth}; {args.games_per_pair} games per pair; "
         f"{args.games_per_pair // 2} randomized openings, each played with colors swapped.",
-        "Claimable threefold and 50-move draws are not claimed automatically; automatic rule outcomes are recorded.",
-        f"A ply-cap game counts as a draw. Material adjudication (threshold {CAP_ADJUDICATION_THRESHOLD:.1f} points) is reported separately and never changes the official score.",
+        "Games end by the official rules: checkmate, stalemate, insufficient material, "
+        "a 50-move claim, a threefold claim, or the arbiter's 75-move and fivefold stops. "
+        "A mate in one is played instead of a claim.",
+        f"Material (threshold {CAP_ADJUDICATION_THRESHOLD:.1f} points) is reported and never changes the result.",
         "Scores are descriptive. The intervals are conservative 95% Hoeffding bounds over paired openings; no Elo is claimed.", "",
         "| Agent | Score descriptif | IC 95% approx. | V-N-D | Parties | Nœuds / partie | Temps / partie |",
         "|---|---:|---:|---:|---:|---:|---:|",

@@ -53,7 +53,6 @@ uv run --locked python python/training_matches.py \
   --checkpoint "$RUN/transformer_latest.pt" \
   --out-dir "$SCRIPT_DIR/data/library/matches" \
   --games 24 \
-  --max-plies 60 \
   --depth 2 \
   --label-depth 10 \
   --seed 20261214

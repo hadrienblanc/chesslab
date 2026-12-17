@@ -1,7 +1,9 @@
 """Play one finished iteration against an earlier one.
 
 Each opening is played twice, with colors swapped. The score is the game
-result. A game that hits the move cap is a draw, as in the mini-tournament.
+result under the official rules. A game ends in checkmate, stalemate,
+insufficient material, a 50-move or threefold claim, or the arbiter's
+75-move and fivefold stops.
 """
 from __future__ import annotations
 
@@ -40,7 +42,8 @@ def main():
     parser.add_argument("--checkpoint-b", type=Path, required=True)
     parser.add_argument("--out-dir", type=Path, required=True)
     parser.add_argument("--games", type=int, default=24)
-    parser.add_argument("--max-plies", type=int, default=80)
+    parser.add_argument("--max-plies", type=int, default=None,
+                        help="Optional stop for a test. A stopped game is unfinished, not a draw.")
     parser.add_argument("--opening-plies", type=int, default=8)
     parser.add_argument("--depth", type=int, choices=(1, 2), default=2)
     parser.add_argument("--seed", type=int, default=20261214)

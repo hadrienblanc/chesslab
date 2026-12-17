@@ -28,7 +28,7 @@ play() {
   uv run --locked python python/iteration_matches.py \
     --name-a 03 --checkpoint-a "$RUN/transformer_latest.pt" \
     --name-b "$name_b" --checkpoint-b "$3" \
-    --games 24 --max-plies 80 --opening-plies 8 --depth 2 \
+    --games 24 --opening-plies 8 --depth 2 \
     --seed 20261214 --out-dir "$out"
 }
 

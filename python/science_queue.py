@@ -77,7 +77,7 @@ def duel(name: str, checkpoint: Path, champion: dict, out: Path, *, book: bool, 
         "uv", "run", "--locked", "python", "python/iteration_matches.py",
         "--name-a", name, "--checkpoint-a", str(checkpoint),
         "--name-b", champion["name"], "--checkpoint-b", champion["checkpoint"],
-        "--games", "24", "--max-plies", "80", "--opening-plies", "8",
+        "--games", "24", "--opening-plies", "8",
         "--depth", "2", "--seed", "20261214", "--out-dir", str(out),
     ]
     if book:

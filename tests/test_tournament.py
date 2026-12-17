@@ -9,17 +9,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 
 from opening_book import line_openings
 from tournament import (
-    Agent, book_move, book_moves, choose_move, play, random_opening, score_interval, terminal_value,
+    Agent, book_move, book_moves, choose_move, official_outcome, play, random_opening,
+    score_interval, terminal_value,
 )
 
 
 class TournamentTests(unittest.TestCase):
-    def test_claimable_threefold_is_not_auto_adjudicated(self):
+    def test_threefold_repetition_is_a_draw(self):
         board = chess.Board()
         for uci in ("g1f3", "g8f6", "f3g1", "f6g8") * 2:
             board.push_uci(uci)
-        self.assertTrue(board.can_claim_threefold_repetition())
-        self.assertIsNone(terminal_value(board))
+        self.assertTrue(board.is_repetition(3))
+        self.assertEqual(terminal_value(board), 0.0)
+        outcome = official_outcome(board)
+        self.assertEqual(outcome.termination, chess.Termination.THREEFOLD_REPETITION)
+        self.assertEqual(outcome.result(), "1/2-1/2")
 
     def test_checkmate_is_terminal(self):
         board = chess.Board("7k/6Q1/6K1/8/8/8/8/8 b - - 0 1")
@@ -91,18 +95,35 @@ class TournamentTests(unittest.TestCase):
         self.assertLess(low, 50.0)
         self.assertGreater(high, 50.0)
 
-    def test_ply_cap_is_an_official_draw_with_material_reported_separately(self):
+    def test_a_stopped_game_is_not_scored_as_a_draw(self):
         opening = chess.Board()
         opening.remove_piece_at(chess.D8)
-        board, result, termination, advantage, adjudicated, _, claimable_draw = play(
+        _board, result, termination, advantage, _adjudicated, _, _claimable = play(
             Agent("Material minimax"), Agent("CNN"), opening,
             SimpleNamespace(max_plies=0, depth=1),
         )
-        self.assertEqual(result, "1/2-1/2")
-        self.assertEqual(termination, "ply_cap_draw")
+        self.assertEqual(result, "*")
+        self.assertEqual(termination, "unfinished")
         self.assertGreater(advantage, 3.0)
-        self.assertEqual(adjudicated, "1-0")
-        self.assertFalse(claimable_draw)
+
+    def test_fifty_moves_without_a_capture_or_pawn_move_is_a_draw(self):
+        board = chess.Board()
+        board.halfmove_clock = 100
+        outcome = official_outcome(board)
+        self.assertEqual(outcome.termination, chess.Termination.FIFTY_MOVES)
+        self.assertEqual(outcome.result(), "1/2-1/2")
+
+    def test_mate_in_one_is_played_instead_of_the_fifty_move_claim(self):
+        # White queen f7, kings h6 and h8. Qg7 is mate. The 50-move clock is already full.
+        board = chess.Board("7k/5Q2/7K/8/8/8/8/8 w - - 100 80")
+        self.assertIsNone(official_outcome(board))
+        final, result, termination, *_ = play(
+            Agent("Material minimax"), Agent("Material minimax"), board,
+            SimpleNamespace(depth=1),
+        )
+        self.assertEqual(result, "1-0")
+        self.assertEqual(termination, "checkmate")
+        self.assertTrue(final.is_checkmate())
 
     def test_depth_one_node_count_does_not_double_count_leaves(self):
         move, nodes, _ = choose_move(chess.Board(), Agent("Material minimax"), 1)

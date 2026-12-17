@@ -29,7 +29,6 @@ uv run --locked python python/train.py \
 uv run --locked python python/tournament.py \
   --run-dir "$RUN_DIR" \
   --games-per-pair 4 \
-  --max-plies 80 \
   --opening-plies 8 \
   --depth 2 \
   --training-metadata "$RUN_DIR/run_metadata.json"
