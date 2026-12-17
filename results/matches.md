@@ -19,28 +19,32 @@ Every pair among 01 through 07 has now played those 24 games. Iterations 06 and 
 
 A cell is the row's result against the column. Won means more than 12 points. Lost means fewer. Draw is 12-12.
 
-| | 01 | 02 | 03 | 04 | 05 | 06 | 07 |
-|---|---|---|---|---|---|---|---|
-| 01 | · | Won | Lost | Lost | Lost | Lost | Lost |
-| 02 | Lost | · | Lost | Lost | Lost | Lost | Lost |
-| 03 | Won | Won | · | Won | Lost | Lost | Lost |
-| 04 | Won | Won | Lost | · | Draw | Draw | Lost |
-| 05 | Won | Won | Won | Draw | · | Draw | Lost |
-| 06 | Won | Won | Won | Draw | Draw | · | Lost |
-| 07 | Won | Won | Won | Won | Won | Won | · |
+| | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 |
+|---|---|---|---|---|---|---|---|---|
+| 01 | · | Won | Lost | Lost | Lost | Lost | Lost | Lost |
+| 02 | Lost | · | Lost | Lost | Lost | Lost | Lost | Lost |
+| 03 | Won | Won | · | Won | Lost | Lost | Lost | Lost |
+| 04 | Won | Won | Lost | · | Draw | Draw | Lost | Lost |
+| 05 | Won | Won | Won | Draw | · | Draw | Lost | Lost |
+| 06 | Won | Won | Won | Draw | Draw | · | Lost | Lost |
+| 07 | Won | Won | Won | Won | Won | Won | · | Draw |
+| 08 | Won | Won | Won | Won | Won | Won | Draw | · |
 
 Points for the row, out of 24:
 
-| | 01 | 02 | 03 | 04 | 05 | 06 | 07 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| 01 | · | 16.0 | 9.5 | 8.5 | 9.0 | 9.0 | 7.5 |
-| 02 | 8.0 | · | 9.0 | 6.5 | 6.5 | 6.5 | 6.5 |
-| 03 | 14.5 | 15.0 | · | 15.0 | 10.5 | 10.5 | 8.5 |
-| 04 | 15.5 | 17.5 | 9.0 | · | 12.0 | 12.0 | 7.0 |
-| 05 | 15.0 | 17.5 | 13.5 | 12.0 | · | 12.0 | 6.5 |
-| 06 | 15.0 | 17.5 | 13.5 | 12.0 | 12.0 | · | 6.5 |
-| 07 | 16.5 | 17.5 | 15.5 | 17.0 | 17.5 | 17.5 | · |
+| | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 01 | · | 16.0 | 9.5 | 8.5 | 9.0 | 9.0 | 7.5 | 6.0 |
+| 02 | 8.0 | · | 9.0 | 6.5 | 6.5 | 6.5 | 6.5 | 5.5 |
+| 03 | 14.5 | 15.0 | · | 15.0 | 10.5 | 10.5 | 8.5 | 3.0 |
+| 04 | 15.5 | 17.5 | 9.0 | · | 12.0 | 12.0 | 7.0 | 7.0 |
+| 05 | 15.0 | 17.5 | 13.5 | 12.0 | · | 12.0 | 6.5 | 5.5 |
+| 06 | 15.0 | 17.5 | 13.5 | 12.0 | 12.0 | · | 6.5 | 6.0 |
+| 07 | 16.5 | 17.5 | 15.5 | 17.0 | 17.5 | 17.5 | · | 12.0 |
+| 08 | 18.0 | 18.5 | 21.0 | 17.0 | 18.5 | 18.0 | 12.0 | · |
 
 07 beats every earlier version. The book step does not: 06 drew 05, and the two versions scored the same points against everyone else. 04 left after losing to 03, and still draws 05 and 06.
 
-For every match, the 95% score margin still crosses an even score. The points put 07 in front. They do not yet fix the size of the gap.
+The 08 matches start from the 12 named lines the Donna books know, while the 01-07 block used the earlier starts. 08 does not beat every earlier version: it draws 07.
+
+For the matches among 01 through 07, the 95% score margin still crosses an even score. 08 against 03 does not: that margin stays above an even score. The other 08 matches still cross it.

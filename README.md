@@ -23,21 +23,22 @@ The line still in place is 01, then 03, then 05, then 06, then 07, then 08. Iter
 | 07 Capture extension | 06 | 17.5 / 24 | 16.5 | Kept |
 | 08 Donna book | 07 | 12.0 / 24 | 0.95 | Kept |
 
-A cell is the row's result against the column. Won means more than 12 points. Lost means fewer. Draw is 12-12. A dot means the match was not played.
+A cell is the row's result against the column. Won means more than 12 points. Lost means fewer. Draw is 12-12.
 
-| | 01 | 02 | 03 | 04 | 05 | 06 | 07 |
-|---|---|---|---|---|---|---|---|
-| 01 | · | Won | Lost | · | · | · | · |
-| 02 | Lost | · | Lost | · | · | · | · |
-| 03 | Won | Won | · | Won | Lost | · | · |
-| 04 | · | · | Lost | · | · | · | · |
-| 05 | · | · | Won | · | · | Draw | · |
-| 06 | · | · | · | · | Draw | · | Lost |
-| 07 | · | · | · | · | · | Won | · |
+| | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 |
+|---|---|---|---|---|---|---|---|---|
+| 01 | · | Won | Lost | Lost | Lost | Lost | Lost | Lost |
+| 02 | Lost | · | Lost | Lost | Lost | Lost | Lost | Lost |
+| 03 | Won | Won | · | Won | Lost | Lost | Lost | Lost |
+| 04 | Won | Won | Lost | · | Draw | Draw | Lost | Lost |
+| 05 | Won | Won | Won | Draw | · | Draw | Lost | Lost |
+| 06 | Won | Won | Won | Draw | Draw | · | Lost | Lost |
+| 07 | Won | Won | Won | Won | Won | Won | · | Draw |
+| 08 | Won | Won | Won | Won | Won | Won | Draw | · |
 
-07 played 06 only. The matches against 01, 03, and 05 were not played. Along the kept line, each version won or drew against the one just before it.
+08 does not beat every earlier version: it draws 07.
 
-For every match above, the 95% score margin still crosses an even score. The points step forward. They do not yet fix the size of each step.
+For the kept-line matches, the 95% score margin still crosses an even score. In the table, 08 against 03 is the one match whose margin stays above an even score.
 
 Detail: [results/matches.md](results/matches.md).
 

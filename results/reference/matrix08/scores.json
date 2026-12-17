@@ -1,0 +1,74 @@
+{
+  "pairs": [
+    {
+      "a": "08",
+      "b": "06",
+      "points_a": 18.0,
+      "points_b": 6.0,
+      "mean_material_a": 18.1,
+      "mean_material_b": -18.1,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/matrix08/duel-08-06"
+    },
+    {
+      "a": "08",
+      "b": "05",
+      "points_a": 18.5,
+      "points_b": 5.5,
+      "mean_material_a": 18.09,
+      "mean_material_b": -18.09,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/matrix08/duel-08-05"
+    },
+    {
+      "a": "08",
+      "b": "04",
+      "points_a": 17.0,
+      "points_b": 7.0,
+      "mean_material_a": 21.42,
+      "mean_material_b": -21.42,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/matrix08/duel-08-04"
+    },
+    {
+      "a": "08",
+      "b": "03",
+      "points_a": 21.0,
+      "points_b": 3.0,
+      "mean_material_a": 18.23,
+      "mean_material_b": -18.23,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/matrix08/duel-08-03"
+    },
+    {
+      "a": "08",
+      "b": "02",
+      "points_a": 18.5,
+      "points_b": 5.5,
+      "mean_material_a": 30.26,
+      "mean_material_b": -30.26,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/matrix08/duel-08-02"
+    },
+    {
+      "a": "08",
+      "b": "01",
+      "points_a": 18.0,
+      "points_b": 6.0,
+      "mean_material_a": 26.27,
+      "mean_material_b": -26.27,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/matrix08/duel-08-01"
+    },
+    {
+      "a": "08",
+      "b": "07",
+      "points_a": 12.0,
+      "points_b": 12.0,
+      "mean_material_a": 0.95,
+      "mean_material_b": -0.95,
+      "games": 24,
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/duel-08"
+    }
+  ]
+}
