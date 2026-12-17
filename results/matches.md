@@ -45,6 +45,18 @@ Points for the row, out of 24:
 
 07 beats every earlier version. The book step does not: 06 drew 05, and the two versions scored the same points against everyone else. 04 left after losing to 03, and still draws 05 and 06.
 
-The 08 matches start from the 12 named lines the Donna books know, while the 01-07 block used the earlier starts. 08 does not beat every earlier version: it draws 07.
+The 08 matches start from the 12 named lines the Donna books know, while the 01-07 block used the earlier starts.
+
+| Against | Points | Mean material, pawns | Result |
+|---|---:|---:|---|
+| 01 | 18.0 / 24 | 26.27 | Won |
+| 02 | 18.5 / 24 | 30.26 | Won |
+| 03 | 21.0 / 24 | 18.23 | Won |
+| 04 | 17.0 / 24 | 21.42 | Won |
+| 05 | 18.5 / 24 | 18.09 | Won |
+| 06 | 18.0 / 24 | 18.1 | Won |
+| 07 | 12.0 / 24 | 0.95 | Draw |
+
+08 wins six of the seven. It draws 07.
 
 For the matches among 01 through 07, the 95% score margin still crosses an even score. 08 against 03 does not: that margin stays above an even score. The other 08 matches still cross it.
