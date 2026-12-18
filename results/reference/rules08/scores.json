@@ -1,0 +1,108 @@
+{
+  "pairs": [
+    {
+      "a": "08",
+      "b": "07",
+      "points_a": 14.0,
+      "points_b": 10.0,
+      "mean_material_a": 3.35,
+      "mean_material_b": -3.35,
+      "games": 24,
+      "bad": 0,
+      "terminations": {
+        "checkmate": 22,
+        "insufficient_material": 1,
+        "fifty_moves": 1
+      },
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/rules08/duel-08-07"
+    },
+    {
+      "a": "08",
+      "b": "06",
+      "points_a": 24.0,
+      "points_b": 0.0,
+      "mean_material_a": 23.63,
+      "mean_material_b": -23.63,
+      "games": 24,
+      "bad": 0,
+      "terminations": {
+        "checkmate": 24
+      },
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/rules08/duel-08-06"
+    },
+    {
+      "a": "08",
+      "b": "05",
+      "points_a": 23.0,
+      "points_b": 1.0,
+      "mean_material_a": 21.17,
+      "mean_material_b": -21.17,
+      "games": 24,
+      "bad": 0,
+      "terminations": {
+        "threefold_repetition": 1,
+        "checkmate": 22,
+        "stalemate": 1
+      },
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/rules08/duel-08-05"
+    },
+    {
+      "a": "08",
+      "b": "04",
+      "points_a": 24.0,
+      "points_b": 0.0,
+      "mean_material_a": 25.44,
+      "mean_material_b": -25.44,
+      "games": 24,
+      "bad": 0,
+      "terminations": {
+        "checkmate": 24
+      },
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/rules08/duel-08-04"
+    },
+    {
+      "a": "08",
+      "b": "03",
+      "points_a": 23.5,
+      "points_b": 0.5,
+      "mean_material_a": 21.97,
+      "mean_material_b": -21.97,
+      "games": 24,
+      "bad": 0,
+      "terminations": {
+        "checkmate": 23,
+        "fifty_moves": 1
+      },
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/rules08/duel-08-03"
+    },
+    {
+      "a": "08",
+      "b": "02",
+      "points_a": 23.5,
+      "points_b": 0.5,
+      "mean_material_a": 31.36,
+      "mean_material_b": -31.36,
+      "games": 24,
+      "bad": 0,
+      "terminations": {
+        "checkmate": 23,
+        "fifty_moves": 1
+      },
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/rules08/duel-08-02"
+    },
+    {
+      "a": "08",
+      "b": "01",
+      "points_a": 24.0,
+      "points_b": 0.0,
+      "mean_material_a": 29.21,
+      "mean_material_b": -29.21,
+      "games": 24,
+      "bad": 0,
+      "terminations": {
+        "checkmate": 24
+      },
+      "out": "/data/OpenBot/Agents/agent-a33874cb-f68b-46ce-b129-bc3ad9fceb5b/chess-selfplay/runs/rules08/duel-08-01"
+    }
+  ]
+}
