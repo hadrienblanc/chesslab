@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "games_per_rung": 4,
+  "rungs": [
+    {
+      "id": "skill0-d1",
+      "points_08": 3.0,
+      "games": 4,
+      "opponent": "Stockfish skill 0 depth 1",
+      "passed": true
+    },
+    {
+      "id": "skill0-d2",
+      "points_08": 0.0,
+      "games": 4,
+      "opponent": "Stockfish skill 0 depth 2",
+      "passed": false
+    }
+  ]
+}
