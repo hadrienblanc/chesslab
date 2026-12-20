@@ -4,13 +4,13 @@
   <img src="assets/readme.jpg" alt="A gorilla looking at a chess knight" width="520">
 </p>
 
-Three ways to score a chess position. Notes are short iterations: [who beats whom](results/matches.md), [08 against Stockfish](results/08-elo.md), [08](results/08-donna.md), [07](results/07-quiet.md), [06](results/06-book.md), [05](results/05-flip.md), [04](results/04-played.md), [03](results/03-mix.md), [02](results/02-library.md), [01](results/01-two-hours.md), then 03.
+Three ways to score a chess position. Notes are short iterations: [who beats whom](results/matches.md), [09](results/09-size.md), [08 against Stockfish](results/08-elo.md), [08](results/08-donna.md), [07](results/07-quiet.md), [06](results/06-book.md), [05](results/05-flip.md), [04](results/04-played.md), [03](results/03-mix.md), [02](results/02-library.md), [01](results/01-two-hours.md), then 03.
 
 ## Who beats whom
 
 Each newer try played 24 games against the version already in place. Same openings, colors swapped, a 2-ply search. A try stays only above 12 points. At 12-12, it stays only when its mean material is at least 0.
 
-The line still in place is 01, then 03, then 05, then 06, then 07, then 08. Iterations 02 and 04 lost and left.
+The line still in place is 01, then 03, then 05, then 06, then 07, then 08. Iterations 02, 04, and 09 lost and left.
 
 | Newer | Against | Points | Mean material, pawns | Result |
 |---|---|---:|---:|---|
@@ -22,6 +22,7 @@ The line still in place is 01, then 03, then 05, then 06, then 07, then 08. Iter
 | 06 Opening book | 05 | 12.0 / 24 | 0.0 | Kept |
 | 07 Capture extension | 06 | 17.5 / 24 | 16.5 | Kept |
 | 08 Donna book | 07 | 12.0 / 24 | 0.95 | Kept |
+| 09 Wider net | 08 | 1.5 / 24 | -23.78 | Left |
 
 A cell is the row's result against the column. Won means more than 12 points. Lost means fewer. Draw is 12-12.
 
@@ -41,6 +42,26 @@ A cell is the row's result against the column. Won means more than 12 points. Lo
 For the kept-line matches, the 95% score margin still crosses an even score. Against 07, that margin still crosses an even score. Against 01 through 06, it stays above.
 
 Detail: [results/matches.md](results/matches.md).
+
+## 09 · Wider net
+
+## What we did
+
+The network is wider: width 384, four layers, 7,131,265 numbers. The lesson is Stockfish at depth 10. The 80,000 positions come from the Lichess Elite months that fit under that cap, June 2020 through July 2025, plus the position after a capture, plus the study suites. The training split was mirrored. Same Donna books, one extra capture, and a 2-ply search.
+
+## Result
+
+This change is rejected.
+
+| | Points | Mean material, pawns |
+|---|---:|---:|
+| Against 08 | 1.5 / 24 | -23.78 |
+
+A move the network chose took 19.362 seconds for 09 and 4.077 seconds for 08. That average counts only those moves. A single book move is immediate.
+
+Twenty-three games ended in checkmate. One ended by the fifty-move rule.
+
+Keep a change only if it scores more than 12 points out of 24 against the current champion. At 12-12, keep it only when its mean material is at least 0.
 
 ## 03 · Mix
 

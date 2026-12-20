@@ -1,0 +1,27 @@
+{
+  "kept": false,
+  "points_09": 1.5,
+  "points_08": 22.5,
+  "games": 24,
+  "mean_material_09": -23.78,
+  "terminations": {
+    "checkmate": 23,
+    "fifty_moves": 1
+  },
+  "think": {
+    "09": {
+      "seconds": 36264.186,
+      "moves": 1873,
+      "seconds_per_move": 19.362
+    },
+    "08": {
+      "seconds": 7689.536,
+      "moves": 1886,
+      "seconds_per_move": 4.077
+    }
+  },
+  "width": 384,
+  "layers": 4,
+  "epochs": 4,
+  "label_depth": 10
+}
