@@ -5,6 +5,7 @@ One iteration, one file: `01-slug.md`, `02-slug.md`, `03-slug.md`.
 The same note is at the top of the project [README](../README.md).
 
 - [Who beats whom](matches.md)
+- [10 · Check replies](10-check.md)
 - [09 · Wider net](09-size.md)
 - [08 · Stockfish](08-elo.md)
 - [08 · Donna book](08-donna.md)
