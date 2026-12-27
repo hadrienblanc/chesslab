@@ -4,13 +4,13 @@
   <img src="assets/readme.jpg" alt="A gorilla looking at a chess knight" width="520">
 </p>
 
-Three ways to score a chess position. Notes are short iterations: [who beats whom](results/matches.md), [10](results/10-check.md), [09](results/09-size.md), [08 against Stockfish](results/08-elo.md), [08](results/08-donna.md), [07](results/07-quiet.md), [06](results/06-book.md), [05](results/05-flip.md), [04](results/04-played.md), [03](results/03-mix.md), [02](results/02-library.md), [01](results/01-two-hours.md), then 03.
+Three ways to score a chess position. Notes are short iterations: [who beats whom](results/matches.md), [11](results/11-data.md), [10](results/10-check.md), [09](results/09-size.md), [08 against Stockfish](results/08-elo.md), [08](results/08-donna.md), [07](results/07-quiet.md), [06](results/06-book.md), [05](results/05-flip.md), [04](results/04-played.md), [03](results/03-mix.md), [02](results/02-library.md), [01](results/01-two-hours.md), then 03.
 
 ## Who beats whom
 
 Each newer try played 24 games against the version already in place. Same openings, colors swapped, a 2-ply search. A try stays only above 12 points. At 12-12, it stays only when its mean material is at least 0.
 
-The line still in place is 01, then 03, then 05, then 06, then 07, then 08, then 10. Iterations 02, 04, and 09 lost and left.
+The line still in place is 01, then 03, then 05, then 06, then 07, then 08, then 10. Iterations 02, 04, 09, and 11 lost and left.
 
 | Newer | Against | Points | Mean material, pawns | Result |
 |---|---|---:|---:|---|
@@ -24,6 +24,7 @@ The line still in place is 01, then 03, then 05, then 06, then 07, then 08, then
 | 08 Donna book | 07 | 12.0 / 24 | 0.95 | Kept |
 | 09 Wider net | 08 | 1.5 / 24 | -23.78 | Left |
 | 10 Check replies | 08 | 14.0 / 24 | -0.25 | Kept |
+| 11 Larger lesson | 10 | 8.0 / 24 | -15.83 | Left |
 
 A cell is the row's result against the column. Won means more than 12 points. Lost means fewer. Draw is 12-12.
 
@@ -43,6 +44,26 @@ A cell is the row's result against the column. Won means more than 12 points. Lo
 For the kept-line matches, the 95% score margin still crosses an even score. Against 07, that margin still crosses an even score. Against 01 through 06, it stays above.
 
 Detail: [results/matches.md](results/matches.md).
+
+## 11 · Larger lesson
+
+## What we did
+
+The network and the search stay as 10. The only change is the lesson: about a hundred times more positions, 1,221,889 instead of 12,370. Grandmaster games come first, women grandmasters included, then other strong games when those games cannot fill a group. The lesson has openings, middlegames, endings, and captures.
+
+## Result
+
+This change is rejected.
+
+| | Points | Mean material, pawns |
+|---|---:|---:|
+| Against 10 | 8.0 / 24 | -15.83 |
+
+A move the network chose took 4.96 seconds for 11 and 4.541 seconds for 10. That average counts only those moves. A single book move is immediate.
+
+Twenty-two games ended in checkmate. Two ended by the fifty-move rule.
+
+Keep a change only if it scores more than 12 points out of 24 against the current champion. At 12-12, keep it only when its mean material is at least 0.
 
 ## 10 · Check replies
 

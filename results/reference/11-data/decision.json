@@ -1,0 +1,34 @@
+{
+  "kept": false,
+  "points_11": 8.0,
+  "points_10": 16.0,
+  "games": 24,
+  "mean_material_11": -15.83,
+  "terminations": {
+    "checkmate": 22,
+    "fifty_moves": 2
+  },
+  "think": {
+    "11": {
+      "seconds": 9309.458,
+      "moves": 1877,
+      "seconds_per_move": 4.96
+    },
+    "10": {
+      "seconds": 8523.818,
+      "moves": 1877,
+      "seconds_per_move": 4.541
+    }
+  },
+  "train_target": 1237000,
+  "counts": {
+    "opening": 291047,
+    "middlegame": 428620,
+    "endgame": 244926,
+    "capture": 244926
+  },
+  "width": 128,
+  "layers": 2,
+  "epochs": 16,
+  "label_depth": 10
+}
